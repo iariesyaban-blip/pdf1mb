@@ -1,0 +1,19 @@
+---
+// Ad placeholder. Stays empty (and invisible) until SITE.adsenseClient is set
+// in src/config.ts. Then it renders a responsive AdSense unit.
+import { SITE } from '../config';
+import { ui, type Lang } from '../i18n/ui';
+interface Props { lang: Lang; position: 'top' | 'middle' | 'bottom' }
+const { lang, position } = Astro.props;
+const client = SITE.adsenseClient;
+const slot = SITE.adSlots[position];
+---
+{client && slot ? (
+  <aside class="ad" aria-label={ui[lang].ad}>
+    <span class="ad-label">{ui[lang].ad}</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+) : (
+  <Fragment set:html={`<!-- ad slot: ${position} -->`} />
+)}

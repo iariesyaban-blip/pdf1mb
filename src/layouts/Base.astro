@@ -1,0 +1,141 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config';
+import { ui, href, type Lang } from '../i18n/ui';
+import { TOOLS } from '../i18n/tools';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  lang: Lang;
+  slug: string; // '' for home
+  title: string;
+  description: string;
+  jsonld?: object[];
+}
+const { lang, slug, title, description, jsonld = [] } = Astro.props;
+const s = ui[lang];
+const other: Lang = lang === 'en' ? 'id' : 'en';
+const canonical = SITE.url + href(lang, slug);
+const enUrl = SITE.url + href('en', slug);
+const idUrl = SITE.url + href('id', slug);
+const ogImage = SITE.url + '/og.jpg';
+const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmanifest';
+---
+<!doctype html>
+<html lang={s.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="id" href={idUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="pdf1mb" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={s.ogLocale} />
+    <meta property="og:locale:alternate" content={ui[other].ogLocale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#e5484d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href={manifest} />
+    {SITE.adsenseClient && (
+      <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`} crossorigin="anonymous"></script>
+    )}
+    {jsonld.map((j) => <script type="application/ld+json" set:html={JSON.stringify(j)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="logo" href={href(lang)} aria-label="pdf1mb home">
+          <span class="logo-mark">PDF</span><span class="logo-text">1mb</span>
+        </a>
+        <nav class="header-nav" aria-label="Main">
+          <a href={href(lang) + '#tools'}>{s.navTools}</a>
+          <a class="lang-link" href={href(other, slug)} hreflang={other} lang={other} title={s.langSwitch}>
+            <Icon name="globe" size={18} /> {s.langSwitchShort}
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="lang-suggest" id="lang-suggest" hidden data-lang={lang}>
+      <div class="wrap">
+        <span>{s.suggestLang}</span>
+        <a href={href(other, slug)}>{s.suggestLangBtn}</a>
+        <button type="button" class="link-btn" aria-label={s.close}>✕</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <section class="donate wrap" aria-label={s.donate}>
+      <Icon name="heart" />
+      <p>{s.donateText}</p>
+      <a class="btn btn-ghost" href={lang === 'id' ? SITE.donate.id : SITE.donate.en} target="_blank" rel="noopener">{s.donateBtn}</a>
+    </section>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="logo" href={href(lang)}><span class="logo-mark">PDF</span><span class="logo-text">1mb</span></a>
+          <p class="muted">{s.footerNote}</p>
+        </div>
+        <nav aria-label={s.navTools}>
+          <ul>
+            {TOOLS.map((t) => <li><a href={href(lang, t.slug)}>{t.text[lang].name}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="pdf1mb">
+          <ul>
+            <li><a href={href(lang, 'about')}>{s.navAbout}</a></li>
+            <li><a href={href(lang, 'contact')}>{s.navContact}</a></li>
+            <li><a href={href(lang, 'privacy')}>{s.privacy}</a></li>
+            <li><a href={href(lang, 'terms')}>{s.terms}</a></li>
+            <li><a href={href(other, slug)} hreflang={other} lang={other}>{s.langSwitch}</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="wrap muted small copy">© {new Date().getFullYear()} pdf1mb.com. {s.rights}</div>
+    </footer>
+
+    <script>
+      // Register the service worker (offline support).
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+      // Suggest the other language once, based on the browser language.
+      const box = document.getElementById('lang-suggest');
+      if (box) {
+        const pageLang = box.dataset.lang;
+        const nav = (navigator.language || '').toLowerCase();
+        let dismissed = false;
+        try { dismissed = localStorage.getItem('langSuggestDismissed') === '1'; } catch {}
+        const wantsId = nav.startsWith('id') || nav.startsWith('ms');
+        // Only nudge English-page visitors whose browser is set to Indonesian.
+        // (Many Indonesians use English browser settings, so we never push ID -> EN.)
+        if (!dismissed && pageLang === 'en' && wantsId) {
+          box.hidden = false;
+        }
+        const hide = () => {
+          box.hidden = true;
+          try { localStorage.setItem('langSuggestDismissed', '1'); } catch {}
+        };
+        box.querySelector('button')?.addEventListener('click', hide);
+        box.querySelector('a')?.addEventListener('click', hide);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Icon from '../../components/Icon.astro';
+import { TOOLS } from '../../i18n/tools';
+import { ui, href, type Lang } from '../../i18n/ui';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'id' } }];
+}
+const lang: Lang = Astro.params.lang === 'id' ? 'id' : 'en';
+const s = ui[lang];
+
+const c = {
+  en: {
+    title: 'pdf1mb — Free PDF Tools: Compress PDF to 1MB, Merge, Split, Convert',
+    description: 'Compress PDF to 1MB, 500KB or 200KB, merge, split and convert PDFs for free. Everything runs in your browser, so your files are never uploaded.',
+    h1: 'Free PDF tools that keep your files private',
+    lead: 'Compress, merge, split and convert PDFs on your phone or computer. No upload, no sign-up, no watermark.',
+    toolsTitle: 'Choose a tool',
+    whyTitle: 'Why pdf1mb?',
+    features: [
+      ['lock', 'Private by design', 'Your files are processed on your own device and never uploaded to any server.'],
+      ['bolt', 'Fast', 'No waiting for uploads or downloads. Even large files are processed in seconds.'],
+      ['phone', 'Made for phones', 'Works smoothly on any phone, tablet or computer. Install it like an app.'],
+      ['wifi', 'Works offline', 'After your first visit, pdf1mb keeps working even without internet.'],
+    ],
+    faq: [
+      ['How do I make a PDF smaller than 1MB?', 'Open Compress PDF, choose your file, pick “1MB” as the target and tap Compress. If the file still is not small enough, switch to Maximum mode.'],
+      ['Do you keep a copy of my files?', 'No. Files never leave your device, so there is nothing for us to keep. You can check this by turning off your internet: the tools still work.'],
+      ['Do I need to install anything?', 'No. pdf1mb works in any modern browser such as Chrome, Safari, Firefox or Edge. If you like, you can add it to your home screen to use it like an app.'],
+      ['Is it free?', 'Yes, completely free with no limits. The site is supported by ads and optional donations.'],
+    ],
+  },
+  id: {
+    title: 'pdf1mb — Alat PDF Gratis: Kompres PDF ke 1MB, Gabung, Pisah, Ubah',
+    description: 'Kompres PDF ke 1MB, 500KB atau 200KB, gabung, pisah dan ubah PDF secara gratis. Semua berjalan di browser, jadi file kamu tidak pernah diunggah.',
+    h1: 'Alat PDF gratis yang menjaga privasi file kamu',
+    lead: 'Kompres, gabung, pisah dan ubah PDF di HP atau laptop. Tanpa upload, tanpa daftar, tanpa watermark.',
+    toolsTitle: 'Pilih alat',
+    whyTitle: 'Kenapa pdf1mb?',
+    features: [
+      ['lock', 'Privasi terjaga', 'File diproses di perangkatmu sendiri dan tidak pernah diunggah ke server mana pun.'],
+      ['bolt', 'Cepat', 'Tidak perlu menunggu upload dan download. File besar pun selesai dalam hitungan detik.'],
+      ['phone', 'Nyaman di HP', 'Lancar di HP, tablet maupun laptop. Bisa dipasang seperti aplikasi.'],
+      ['wifi', 'Bisa offline', 'Setelah kunjungan pertama, pdf1mb tetap bisa dipakai tanpa internet.'],
+    ],
+    faq: [
+      ['Bagaimana cara mengecilkan PDF di bawah 1MB?', 'Buka Kompres PDF, pilih file, pilih target “1MB”, lalu ketuk Kompres. Kalau masih kurang kecil, pindah ke mode Maksimal.'],
+      ['Apakah kalian menyimpan salinan file saya?', 'Tidak. File tidak pernah keluar dari perangkatmu, jadi tidak ada yang bisa kami simpan. Kamu bisa membuktikannya dengan mematikan internet: alatnya tetap jalan.'],
+      ['Apakah perlu memasang aplikasi?', 'Tidak. pdf1mb jalan di browser modern seperti Chrome, Safari, Firefox atau Edge. Kalau mau, kamu bisa menambahkannya ke layar utama supaya terasa seperti aplikasi.'],
+      ['Apakah gratis?', 'Ya, sepenuhnya gratis tanpa batas. Situs ini dibiayai oleh iklan dan donasi sukarela.'],
+    ],
+  },
+}[lang];
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'pdf1mb',
+    url: SITE.url + href(lang),
+    inLanguage: lang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  },
+];
+---
+<Base lang={lang} slug="" title={c.title} description={c.description} jsonld={jsonld}>
+  <div class="wrap">
+    <section class="hero">
+      <h1>{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      <div class="badges"><span class="badge"><Icon name="lock" size={16} /> {s.privacyBadge}</span></div>
+    </section>
+
+    <h2 id="tools" class="sr-title">{c.toolsTitle}</h2>
+    <ul class="tool-grid">
+      {TOOLS.map((t) => (
+        <li>
+          <a class="tool-card" href={href(lang, t.slug)}>
+            <span class="ti"><Icon name={t.icon} /></span>
+            <div><strong>{t.text[lang].name}</strong><span>{t.text[lang].short}</span></div>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <AdSlot lang={lang} position="top" />
+
+    <h2>{c.whyTitle}</h2>
+    <div class="features">
+      {c.features.map(([icon, h, p]) => (
+        <div class="feature"><Icon name={icon} /><h3>{h}</h3><p>{p}</p></div>
+      ))}
+    </div>
+
+    <div class="content narrow">
+      <h2>{s.faqTitle}</h2>
+      <div class="faq">
+        {c.faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+      </div>
+    </div>
+    <AdSlot lang={lang} position="bottom" />
+  </div>
+</Base>

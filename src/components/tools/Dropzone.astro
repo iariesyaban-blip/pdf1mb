@@ -1,0 +1,11 @@
+---
+import Icon from '../Icon.astro';
+interface Props { label: string; accept: string; multiple?: boolean; id?: string; compact?: boolean; btn?: string }
+const { label, accept, multiple = true, id, compact = false, btn } = Astro.props;
+---
+<div class:list={['dropzone', { compact }]} id={id}>
+  <Icon name="upload" />
+  <p>{label}</p>
+  {btn && !compact && <span class="btn">{btn}</span>}
+  <input type="file" accept={accept} multiple={multiple} aria-label={label} />
+</div>

@@ -1,0 +1,62 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="delpages">
+  <Dropzone id="dz" label={t.dropOnePdf} accept="application/pdf,.pdf" multiple={false} btn={t.choose} />
+  <div id="d-work" hidden>
+    <p id="d-info" class="hint"></p>
+    <p class="hint">{t.delHint} <strong id="d-count">0</strong> {t.delCount}.</p>
+    <div class="thumbs" id="d-thumbs"></div>
+    <div class="actions"><button class="btn" id="d-go" disabled>{t.delete}</button></div>
+  </div>
+  <div id="d-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
+  import { singlePdfTool } from '../../lib/single-pdf';
+
+  const t = T();
+  const del = new Set<number>();
+  const update = () => {
+    $('#d-count').textContent = String(del.size);
+    ($<HTMLButtonElement>('#d-go')).disabled = del.size === 0;
+  };
+
+  const tool = singlePdfTool({
+    zone: '#dz', work: '#d-work', thumbs: '#d-thumbs', info: '#d-info', msg: '#d-msg',
+    onThumbClick: (i, el) => {
+      if (del.has(i)) del.delete(i); else del.add(i);
+      el.classList.toggle('del', del.has(i));
+      update();
+    },
+    onLoad: () => { del.clear(); update(); },
+  });
+
+  $('#d-go').addEventListener('click', async () => {
+    const cur = tool.get();
+    if (!cur) return;
+    const msg = $('#d-msg');
+    msg.innerHTML = '';
+    if (del.size >= cur.count) { msg.innerHTML = `<div class="notice err">${esc(t.delAll)}</div>`; return; }
+    const btn = $<HTMLButtonElement>('#d-go');
+    setBusy(btn, true);
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.create();
+      const keep = cur.lib.getPageIndices().filter((i) => !del.has(i));
+      (await doc.copyPages(cur.lib, keep)).forEach((p) => doc.addPage(p));
+      const blob = pdfBlob(await doc.save({ useObjectStreams: true }));
+      const name = `${baseName(cur.file.name)}-edited.pdf`;
+      downloadBlob(blob, name);
+      msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${keep.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="d-dl">${esc(t.download)}</button></div>`;
+      $('#d-dl').addEventListener('click', () => downloadBlob(blob, name));
+    } catch (e) {
+      msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
+    }
+    setBusy(btn, false);
+  });
+</script>

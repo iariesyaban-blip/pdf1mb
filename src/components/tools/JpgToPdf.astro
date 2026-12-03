@@ -1,0 +1,161 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="j2p">
+  <Dropzone id="jz" label={t.dropImg} accept="image/*" btn={t.choose} />
+  <p class="hint" id="j-hint" hidden>{t.dragHint}</p>
+  <ul class="file-list" id="j-list"></ul>
+  <div class="options">
+    <div>
+      <span class="opt-label">{t.pageSize}</span>
+      <div class="seg">
+        <label><input type="radio" name="psize" value="a4" checked /><span>A4</span></label>
+        <label><input type="radio" name="psize" value="letter" /><span>Letter</span></label>
+        <label><input type="radio" name="psize" value="fit" /><span>{t.sizeFit}</span></label>
+      </div>
+    </div>
+    <div id="j-paper-opts">
+      <span class="opt-label">{t.orientation}</span>
+      <div class="seg">
+        <label><input type="radio" name="orient" value="auto" checked /><span>{t.orAuto}</span></label>
+        <label><input type="radio" name="orient" value="portrait" /><span>{t.orPortrait}</span></label>
+        <label><input type="radio" name="orient" value="landscape" /><span>{t.orLandscape}</span></label>
+      </div>
+    </div>
+    <div>
+      <span class="opt-label">{t.margin}</span>
+      <div class="seg">
+        <label><input type="radio" name="margin" value="0" /><span>{t.marginNone}</span></label>
+        <label><input type="radio" name="margin" value="20" checked /><span>{t.marginSmall}</span></label>
+        <label><input type="radio" name="margin" value="48" /><span>{t.marginBig}</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="j-go" disabled>{t.toPdf}</button>
+    <button class="btn btn-ghost" id="j-clear" hidden>{t.clear}</button>
+  </div>
+  <div id="j-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, fmtBytes, isImageFile, setupDropzone, downloadBlob, pdfBlob, friendlyError, setBusy, canvasToBlob, tick } from '../../lib/common';
+
+  const t = T();
+  interface Img { file: File; url: string }
+  const imgs: Img[] = [];
+  const list = $('#j-list');
+  const go = $<HTMLButtonElement>('#j-go');
+  const msg = $('#j-msg');
+  const val = (n: string) => (document.querySelector(`input[name=${n}]:checked`) as HTMLInputElement).value;
+
+  document.querySelectorAll('input[name=psize]').forEach((r) =>
+    r.addEventListener('change', () => { $('#j-paper-opts').hidden = val('psize') === 'fit'; }),
+  );
+
+  function render() {
+    list.innerHTML = '';
+    imgs.forEach((im, i) => {
+      const li = document.createElement('li');
+      li.className = 'file-item';
+      li.innerHTML = `<div class="fi-icon"><img src="${im.url}" alt=""></div><div class="fi-main"><div class="fi-name">${esc(im.file.name)}</div><div class="fi-meta">${fmtBytes(im.file.size)}</div></div>
+        <div class="fi-actions">
+          <button class="icon-btn" data-a="up" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t.moveUp)}">↑</button>
+          <button class="icon-btn" data-a="down" ${i === imgs.length - 1 ? 'disabled' : ''} aria-label="${esc(t.moveDown)}">↓</button>
+          <button class="icon-btn" data-a="rm" aria-label="${esc(t.remove)}">✕</button>
+        </div>`;
+      li.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+        b.addEventListener('click', () => {
+          const a = b.dataset.a;
+          if (a === 'rm') { URL.revokeObjectURL(imgs[i].url); imgs.splice(i, 1); }
+          if (a === 'up' && i > 0) [imgs[i - 1], imgs[i]] = [imgs[i], imgs[i - 1]];
+          if (a === 'down' && i < imgs.length - 1) [imgs[i + 1], imgs[i]] = [imgs[i], imgs[i + 1]];
+          render();
+        }),
+      );
+      list.appendChild(li);
+    });
+    go.disabled = imgs.length === 0;
+    $('#j-clear').hidden = imgs.length === 0;
+    $('#j-hint').hidden = imgs.length < 2;
+  }
+
+  setupDropzone($('#jz'), (fs) => {
+    msg.innerHTML = '';
+    for (const f of fs) {
+      if (isImageFile(f)) imgs.push({ file: f, url: URL.createObjectURL(f) });
+      else msg.innerHTML = `<div class="notice err">${esc(f.name)}: ${esc(t.notImg)}</div>`;
+    }
+    render();
+  });
+  $('#j-clear').addEventListener('click', () => { imgs.forEach((i) => URL.revokeObjectURL(i.url)); imgs.length = 0; render(); });
+
+  function loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error(t.notImg));
+      img.src = url;
+    });
+  }
+
+  const SIZES: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
+
+  go.addEventListener('click', async () => {
+    setBusy(go, true);
+    msg.innerHTML = '';
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const doc = await PDFDocument.create();
+      const psize = val('psize');
+      const margin = Number(val('margin'));
+      const orient = val('orient');
+      for (const im of imgs) {
+        // Draw through a canvas: applies phone-photo (EXIF) rotation and
+        // converts PNG/WebP to JPEG so the PDF stays small.
+        let el: HTMLImageElement;
+        try { el = await loadImage(im.url); } catch { throw new Error(`${im.file.name}: ${t.notImg}`); }
+        const maxSide = 3000;
+        const s = Math.min(1, maxSide / Math.max(el.naturalWidth, el.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(el.naturalWidth * s);
+        c.height = Math.round(el.naturalHeight * s);
+        const ctx = c.getContext('2d', { alpha: false })!;
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(el, 0, 0, c.width, c.height);
+        const jpg = new Uint8Array(await (await canvasToBlob(c, 'image/jpeg', 0.9)).arrayBuffer());
+        const iw = c.width, ih = c.height;
+        c.width = c.height = 0;
+        const embedded = await doc.embedJpg(jpg);
+
+        let pw: number, ph: number;
+        if (psize === 'fit') {
+          // 1px = 0.75pt (96 DPI), plus the chosen margin.
+          pw = iw * 0.75 + margin * 2;
+          ph = ih * 0.75 + margin * 2;
+        } else {
+          [pw, ph] = SIZES[psize];
+          const landscape = orient === 'landscape' || (orient === 'auto' && iw > ih);
+          if (landscape) [pw, ph] = [ph, pw];
+        }
+        const page = doc.addPage([pw, ph]);
+        const aw = pw - margin * 2, ah = ph - margin * 2;
+        const k = Math.min(aw / iw, ah / ih);
+        const dw = iw * k, dh = ih * k;
+        page.drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+        await tick();
+      }
+      const blob = pdfBlob(await doc.save({ useObjectStreams: true }));
+      downloadBlob(blob, 'pdf1mb-images.pdf');
+      msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${imgs.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="j-dl">${esc(t.download)}</button></div>`;
+      $('#j-dl').addEventListener('click', () => downloadBlob(blob, 'pdf1mb-images.pdf'));
+    } catch (e: any) {
+      msg.innerHTML = `<div class="notice err">${esc(String(e?.message || '').includes(t.notImg) ? e.message : friendlyError(e))}</div>`;
+    }
+    setBusy(go, false);
+  });
+</script>

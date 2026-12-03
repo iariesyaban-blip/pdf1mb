@@ -1,0 +1,20 @@
+{
+  "name": "pdf1mb — Alat PDF gratis",
+  "short_name": "pdf1mb",
+  "description": "Kompres, gabung, pisah dan ubah PDF di browser. File tidak pernah keluar dari perangkatmu.",
+  "lang": "id",
+  "start_url": "/id/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f8",
+  "theme_color": "#e5484d",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kompres PDF", "url": "/id/compress-pdf/" },
+    { "name": "Gabung PDF", "url": "/id/merge-pdf/" }
+  ]
+}
