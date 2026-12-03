@@ -3,33 +3,32 @@ import Dropzone from './Dropzone.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
-const targets = [
-  ['200', '200 KB'], ['500', '500 KB'], ['1024', '1 MB'], ['2048', '2 MB'], ['0', t.targetNone], ['custom', t.custom],
-];
+// Target sizes on the slider, in KB (left = smaller file, right = better quality).
+const STOPS = [100, 200, 300, 500, 750, 1024, 1536, 2048, 3072, 5120];
+const DEFAULT = 5; // 1 MB
+const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(1)} MB`);
 ---
 <div id="compress">
   <Dropzone id="cz" label={t.dropPdf} accept="application/pdf,.pdf" btn={t.choose} />
   <ul class="file-list" id="c-list"></ul>
 
   <div class="options">
-    <div>
-      <span class="opt-label">{t.mode}</span>
+    <div class="size-slider">
+      <div class="ss-head">
+        <span class="opt-label">{t.targetLabel}</span>
+        <output id="ss-val" class="ss-val">{label(STOPS[DEFAULT])}</output>
+      </div>
+      <input id="ss" type="range" min="0" max={STOPS.length - 1} step="1" value={DEFAULT} data-stops={JSON.stringify(STOPS)} aria-label={t.targetLabel} style={`--p:${(DEFAULT / (STOPS.length - 1)) * 100}%`} />
+      <div class="ss-ends"><span>← {t.sliderSmaller}</span><span>{t.sliderBetter} →</span></div>
+    </div>
+    <details class="advanced">
+      <summary>{t.advanced}</summary>
       <div class="cards">
+        <label><input type="radio" name="mode" value="auto" checked /><span class="card"><strong>{t.modeAuto}</strong><small>{t.modeAutoHint}</small></span></label>
         <label><input type="radio" name="mode" value="light" /><span class="card"><strong>{t.modeLight}</strong><small>{t.modeLightHint}</small></span></label>
-        <label><input type="radio" name="mode" value="max" checked /><span class="card"><strong>{t.modeMax}</strong><small>{t.modeMaxHint}</small></span></label>
+        <label><input type="radio" name="mode" value="max" /><span class="card"><strong>{t.modeMax}</strong><small>{t.modeMaxHint}</small></span></label>
       </div>
-    </div>
-    <div>
-      <span class="opt-label">{t.target}</span>
-      <div class="seg">
-        {targets.map(([v, l]) => (
-          <label><input type="radio" name="target" value={v} checked={v === '1024'} /><span>{l}</span></label>
-        ))}
-      </div>
-      <div id="custom-wrap" hidden style="margin-top:10px">
-        <input class="input" id="custom-kb" type="number" min="20" step="10" inputmode="numeric" placeholder={t.customKb} aria-label={t.customKb} value="300" />
-      </div>
-    </div>
+    </details>
   </div>
 
   <div class="actions">
@@ -53,20 +52,19 @@ const targets = [
   const msg = $('#c-msg');
 
   const radios = (name: string) => Array.from(document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`));
-  radios('target').forEach((r) => r.addEventListener('change', () => {
-    $('#custom-wrap').hidden = r.value !== 'custom' || !r.checked;
-  }));
+  const slider = $<HTMLInputElement>('#ss');
+  const STOPS: number[] = JSON.parse(slider.dataset.stops!);
+  const fmtKb = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(1)} MB`);
+  const syncSlider = () => {
+    const i = Number(slider.value);
+    $('#ss-val').textContent = fmtKb(STOPS[i]);
+    slider.style.setProperty('--p', (i / (STOPS.length - 1)) * 100 + '%');
+  };
+  slider.addEventListener('input', syncSlider);
+  syncSlider();
 
-  function targetBytes(): number | null {
-    const v = radios('target').find((r) => r.checked)!.value;
-    if (v === 'custom') {
-      const kb = Number(($<HTMLInputElement>('#custom-kb')).value);
-      return kb > 0 ? Math.round(kb * 1024) : null;
-    }
-    const kb = Number(v);
-    return kb > 0 ? kb * 1024 : null;
-  }
-  const mode = () => radios('mode').find((r) => r.checked)!.value as 'light' | 'max';
+  const targetBytes = () => STOPS[Number(slider.value)] * 1024;
+  const mode = () => radios('mode').find((r) => r.checked)!.value as 'auto' | 'light' | 'max';
 
   function refresh() {
     go.disabled = !items.some((i) => i.status !== 'busy');
@@ -129,15 +127,28 @@ const targets = [
           note = t.already;
         } else {
           const buf = await it.file.arrayBuffer();
-          const fn = m === 'light' ? compressLight : compressMax;
-          const r = await fn(buf, target, (f) => { fill.style.width = Math.round(f * 100) + '%'; });
+          const prog = (lo: number, hi: number) => (f: number) => { fill.style.width = Math.round((lo + f * (hi - lo)) * 100) + '%'; };
+          let r: { bytes: Uint8Array; reached: boolean };
+          if (m === 'light') r = await compressLight(buf, target, prog(0, 1));
+          else if (m === 'max') r = await compressMax(buf, target, prog(0, 1));
+          else {
+            // Automatic: keep text selectable if the light mode reaches the
+            // target, otherwise rasterize pages to get under the limit.
+            let light: { bytes: Uint8Array; reached: boolean } | null = null;
+            try { light = await compressLight(buf, target, prog(0, 0.4)); } catch { light = null; }
+            if (light && light.reached && light.bytes.length < orig) r = light;
+            else {
+              const max = await compressMax(buf, target, prog(0.4, 1));
+              r = light && !max.reached && light.bytes.length < max.bytes.length ? light : max;
+            }
+          }
           if (r.bytes.length >= orig) {
             out = it.file;
-            note = m === 'light' ? `${t.noGain} ${t.tryMax}` : t.noGain;
+            note = t.noGain;
             cls = 'warn';
           } else {
             out = pdfBlob(r.bytes);
-            if (!r.reached) { note = t.notReached + (m === 'light' ? ' ' + t.tryMax : ''); cls = 'warn'; }
+            if (!r.reached) { note = t.notReached; cls = 'warn'; }
           }
         }
         it.result = out;

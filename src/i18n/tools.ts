@@ -51,8 +51,7 @@ export const TOOLS: Tool[] = [
           'Make a PDF small enough for email, online forms and job applications. Pick a target such as 1MB or 200KB and pdf1mb does the rest, right on your device.',
         steps: [
           'Choose one or more PDF files.',
-          'Pick a mode: Light keeps text sharp, Maximum gives the smallest file.',
-          'Choose a target size, such as 1MB or 500KB, or type your own.',
+          'Slide to the maximum size you need, for example 1MB or 500KB.',
           'Tap “Compress PDF” and download the result, or all files as a ZIP.',
         ],
         about: [
@@ -80,7 +79,7 @@ export const TOOLS: Tool[] = [
           privacyFaqEn,
           {
             q: 'Which mode should I choose?',
-            a: 'Start with Light if you need the text to stay selectable, for example for a CV or a report. If the file is still too big, or it is a scan or photo, use Maximum. Maximum reaches small sizes like 200KB much more reliably.',
+            a: 'Usually none: the default Automatic mode tries Light first so text stays selectable, and switches to Maximum only when that is needed to reach your size. You can pick a mode yourself under Advanced settings.',
           },
           {
             q: 'Why did Light mode not reach my target?',
@@ -108,8 +107,7 @@ export const TOOLS: Tool[] = [
           'Kecilkan PDF untuk email, formulir online, daftar sekolah, CPNS atau lamaran kerja. Pilih target seperti 1MB atau 200KB, lalu pdf1mb mengerjakan sisanya langsung di perangkatmu.',
         steps: [
           'Pilih satu atau beberapa file PDF.',
-          'Pilih mode: Ringan menjaga teks tetap tajam, Maksimal menghasilkan file terkecil.',
-          'Pilih target ukuran, misalnya 1MB atau 500KB, atau ketik sendiri.',
+          'Geser slider ke ukuran maksimal yang kamu butuhkan, misalnya 1MB atau 500KB.',
           'Ketuk “Kompres PDF”, lalu unduh hasilnya satu per satu atau sekaligus dalam ZIP.',
         ],
         about: [
@@ -137,7 +135,7 @@ export const TOOLS: Tool[] = [
           privacyFaqId,
           {
             q: 'Mode mana yang sebaiknya dipilih?',
-            a: 'Mulai dengan mode Ringan kalau teks perlu tetap bisa disalin, misalnya untuk CV atau laporan. Kalau hasilnya masih terlalu besar, atau file berupa scan/foto, pakai mode Maksimal. Mode Maksimal jauh lebih pasti mencapai ukuran kecil seperti 200KB.',
+            a: 'Biasanya tidak perlu memilih: mode Otomatis mencoba mode Ringan dulu agar teks tetap bisa disalin, dan baru pindah ke mode Maksimal kalau itu perlu untuk mencapai ukuranmu. Kamu tetap bisa memilih mode sendiri di Pengaturan lanjutan.',
           },
           {
             q: 'Kenapa mode Ringan tidak mencapai target?',

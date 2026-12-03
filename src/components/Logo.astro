@@ -1,0 +1,19 @@
+---
+// pdf1mb logo: gradient tile with a document being squeezed (compress arrows).
+interface Props { size?: number; withText?: boolean; id?: string }
+const { size = 34, withText = true, id = 'lg' } = Astro.props;
+---
+<span class="logo-wrap">
+  <svg class="logo-mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-g`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#0b1f4d" /><stop offset="1" stop-color="#2563eb" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill={`url(#${id}-g)`} />
+    <path d="M21 11h15.5L47 21.5V49a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4z" fill="#fff" />
+    <path d="M36.5 11v7.5a3 3 0 0 0 3 3H47z" fill="#bfdbfe" />
+    <path d="M25 26.5l7 5.5 7-5.5M25 45.5l7-5.5 7 5.5" fill="none" stroke={`url(#${id}-g)`} stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  {withText && <span class="logo-text">pdf<span class="grad-text">1mb</span></span>}
+</span>
