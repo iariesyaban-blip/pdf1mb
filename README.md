@@ -26,6 +26,6 @@ When AdSense approves you, also add `public/ads.txt` with the line Google gives 
 Texts: `src/i18n/ui.ts` (buttons/labels), `src/i18n/tools.ts` (tool pages + FAQ),
 `src/i18n/pages.ts` (About, Contact, Privacy, Terms).
 
-## Deploy (Cloudflare Pages)
-- Framework preset: Astro · Build command: `npm run build` · Output directory: `dist`
+## Deploy (Cloudflare Workers)
+- Build command: `npm run build` · Deploy command: `npx wrangler deploy` (config in `wrangler.jsonc`, serves `dist/` as static assets)
 - Node version comes from `.nvmrc` (22).

@@ -16,5 +16,8 @@
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "wrangler": "^4.170.0"
   }
 }
