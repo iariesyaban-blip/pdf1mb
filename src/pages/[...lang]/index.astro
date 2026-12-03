@@ -88,11 +88,12 @@ const jsonld = [
     </section>
 
     <h2 id="tools">{c.toolsTitle}</h2>
-    <ul class="mini-grid">
+    <ul class="swipe">
       {TOOLS.slice(1).map((t) => (
-        <li><a class="mini" href={href(lang, t.slug)}><span class="ti"><Icon name={t.icon} size={20} /></span>{t.text[lang].name}</a></li>
+        <li><a class="swipe-card" href={href(lang, t.slug)}><span class="ti"><Icon name={t.icon} size={22} /></span><strong>{t.text[lang].name}</strong><span class="sc-desc">{t.text[lang].short}</span></a></li>
       ))}
     </ul>
+    <p class="swipe-hint">{s.swipeHint} →</p>
 
     <AdSlot lang={lang} position="top" />
 
