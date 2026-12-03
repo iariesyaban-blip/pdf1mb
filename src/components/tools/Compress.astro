@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Icon from '../Icon.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
@@ -22,8 +23,12 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       <div class="ss-ends"><span>← {t.sliderSmaller}</span><span>{t.sliderBetter} →</span></div>
     </div>
     <details class="advanced">
-      <summary>{t.advanced}</summary>
-      <div class="cards">
+      <summary>
+        <span class="adv-icon"><Icon name="sliders" size={18} /></span>
+        <span class="adv-label">{t.advanced}</span>
+        <span class="adv-chev"><Icon name="chevron" size={18} /></span>
+      </summary>
+      <div class="cards adv-body">
         <label><input type="radio" name="mode" value="auto" checked /><span class="card"><strong>{t.modeAuto}</strong><small>{t.modeAutoHint}</small></span></label>
         <label><input type="radio" name="mode" value="light" /><span class="card"><strong>{t.modeLight}</strong><small>{t.modeLightHint}</small></span></label>
         <label><input type="radio" name="mode" value="max" /><span class="card"><strong>{t.modeMax}</strong><small>{t.modeMaxHint}</small></span></label>
