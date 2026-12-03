@@ -38,6 +38,8 @@ writeFileSync(join(DIST, 'sitemap.xml'), xml);
 const skip = /^\/(sw\.js|sitemap\.xml|robots\.txt|_headers|_redirects|og\.jpg|404\.html)$|\.map$/;
 const precache = files
   .filter((f) => !skip.test(f))
+  // The HEIC decoder (~3 MB) is cached the first time someone uses it, not on install.
+  .filter((f) => !/\/assets\/heic-to[^/]*\.js$/.test(f))
   .map((f) => f.replace(/index\.html$/, ''))
   .sort();
 const hash = createHash('sha256');

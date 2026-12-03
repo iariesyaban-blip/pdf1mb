@@ -129,6 +129,12 @@ export const ui = {
       delAll: 'You cannot delete every page.',
       delete: 'Delete pages and save',
       loading: 'Loading pages…',
+      // heic
+      dropHeic: 'Drop HEIC photos here or tap to choose',
+      heicBest: 'Best quality',
+      heicSize: 'Maximum size per photo',
+      heicLoading: 'Loading the HEIC converter (first time only)…',
+      heicPdfName: 'photos',
     },
   },
   id: {
@@ -243,6 +249,12 @@ export const ui = {
       delAll: 'Tidak bisa menghapus semua halaman.',
       delete: 'Hapus halaman dan simpan',
       loading: 'Memuat halaman…',
+      // heic
+      dropHeic: 'Taruh foto HEIC di sini atau ketuk untuk memilih',
+      heicBest: 'Kualitas terbaik',
+      heicSize: 'Ukuran maksimal per foto',
+      heicLoading: 'Menyiapkan pengubah HEIC (hanya pertama kali)…',
+      heicPdfName: 'foto',
     },
   },
 } as const;

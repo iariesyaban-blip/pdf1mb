@@ -1,11 +1,12 @@
 ---
 import Dropzone from './Dropzone.astro';
 import { ui, type Lang } from '../../i18n/ui';
-interface Props { lang: Lang }
+interface Props { lang: Lang; heic?: boolean }
+const { heic = false } = Astro.props;
 const t = ui[Astro.props.lang].t;
 ---
-<div id="j2p">
-  <Dropzone id="jz" label={t.dropImg} accept="image/*" btn={t.choose} />
+<div id="j2p" data-heic={heic ? '1' : undefined}>
+  <Dropzone id="jz" label={heic ? t.dropHeic : t.dropImg} accept={heic ? '.heic,.heif,.hif,image/heic,image/heif,image/*' : 'image/*'} btn={t.choose} />
   <p class="hint" id="j-hint" hidden>{t.dragHint}</p>
   <ul class="file-list" id="j-list"></ul>
   <div class="options">
@@ -42,6 +43,7 @@ const t = ui[Astro.props.lang].t;
 </div>
 
 <script>
+  import { decodeImage, isHeicName, preloadHeic } from '../../lib/heic';
   import { $, T, esc, fmtBytes, isImageFile, setupDropzone, downloadBlob, pdfBlob, friendlyError, setBusy, canvasToBlob, tick } from '../../lib/common';
 
   const t = T();
@@ -67,6 +69,8 @@ const t = ui[Astro.props.lang].t;
           <button class="icon-btn" data-a="down" ${i === imgs.length - 1 ? 'disabled' : ''} aria-label="${esc(t.moveDown)}">↓</button>
           <button class="icon-btn" data-a="rm" aria-label="${esc(t.remove)}">✕</button>
         </div>`;
+      // Browsers without HEIC support can't preview it: show the file type instead.
+      li.querySelector('img')!.addEventListener('error', (ev) => { (ev.target as HTMLElement).parentElement!.textContent = 'HEIC'; });
       li.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
         b.addEventListener('click', () => {
           const a = b.dataset.a;
@@ -86,21 +90,13 @@ const t = ui[Astro.props.lang].t;
   setupDropzone($('#jz'), (fs) => {
     msg.innerHTML = '';
     for (const f of fs) {
-      if (isImageFile(f)) imgs.push({ file: f, url: URL.createObjectURL(f) });
+      if (isHeicName(f)) preloadHeic();
+      if (isImageFile(f) || /^$|octet-stream/.test(f.type)) imgs.push({ file: f, url: URL.createObjectURL(f) });
       else msg.innerHTML = `<div class="notice err">${esc(f.name)}: ${esc(t.notImg)}</div>`;
     }
     render();
   });
   $('#j-clear').addEventListener('click', () => { imgs.forEach((i) => URL.revokeObjectURL(i.url)); imgs.length = 0; render(); });
-
-  function loadImage(url: string): Promise<HTMLImageElement> {
-    return new Promise((res, rej) => {
-      const img = new Image();
-      img.onload = () => res(img);
-      img.onerror = () => rej(new Error(t.notImg));
-      img.src = url;
-    });
-  }
 
   const SIZES: Record<string, [number, number]> = { a4: [595.28, 841.89], letter: [612, 792] };
 
@@ -116,17 +112,18 @@ const t = ui[Astro.props.lang].t;
       for (const im of imgs) {
         // Draw through a canvas: applies phone-photo (EXIF) rotation and
         // converts PNG/WebP to JPEG so the PDF stays small.
-        let el: HTMLImageElement;
-        try { el = await loadImage(im.url); } catch { throw new Error(`${im.file.name}: ${t.notImg}`); }
+        let el;
+        try { el = await decodeImage(im.file, t.notImg); } catch { throw new Error(`${im.file.name}: ${t.notImg}`); }
         const maxSide = 3000;
-        const s = Math.min(1, maxSide / Math.max(el.naturalWidth, el.naturalHeight));
+        const s = Math.min(1, maxSide / Math.max(el.width, el.height));
         const c = document.createElement('canvas');
-        c.width = Math.round(el.naturalWidth * s);
-        c.height = Math.round(el.naturalHeight * s);
+        c.width = Math.round(el.width * s);
+        c.height = Math.round(el.height * s);
         const ctx = c.getContext('2d', { alpha: false })!;
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(el, 0, 0, c.width, c.height);
+        ctx.drawImage(el.source, 0, 0, c.width, c.height);
+        el.close();
         const jpg = new Uint8Array(await (await canvasToBlob(c, 'image/jpeg', 0.9)).arrayBuffer());
         const iw = c.width, ih = c.height;
         c.width = c.height = 0;
@@ -150,9 +147,10 @@ const t = ui[Astro.props.lang].t;
         await tick();
       }
       const blob = pdfBlob(await doc.save({ useObjectStreams: true }));
-      downloadBlob(blob, 'pdf1mb-images.pdf');
+      const outName = $('#j2p').dataset.heic ? `pdf1mb-${t.heicPdfName}.pdf` : 'pdf1mb-images.pdf';
+      downloadBlob(blob, outName);
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${imgs.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="j-dl">${esc(t.download)}</button></div>`;
-      $('#j-dl').addEventListener('click', () => downloadBlob(blob, 'pdf1mb-images.pdf'));
+      $('#j-dl').addEventListener('click', () => downloadBlob(blob, outName));
     } catch (e: any) {
       msg.innerHTML = `<div class="notice err">${esc(String(e?.message || '').includes(t.notImg) ? e.message : friendlyError(e))}</div>`;
     }
