@@ -1,0 +1,81 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="rotate">
+  <Dropzone id="rz" label={t.dropOnePdf} accept="application/pdf,.pdf" multiple={false} btn={t.choose} />
+  <div id="r-work" hidden>
+    <p id="r-info" class="hint"></p>
+    <p class="hint">{t.rotHint}</p>
+    <div class="actions">
+      <button class="btn btn-ghost btn-sm" id="r-left">↺ {t.rotAllLeft}</button>
+      <button class="btn btn-ghost btn-sm" id="r-right">↻ {t.rotAllRight}</button>
+      <button class="btn btn-ghost btn-sm" id="r-reset">{t.reset}</button>
+    </div>
+    <div class="thumbs" id="r-thumbs"></div>
+    <div class="actions"><button class="btn" id="r-go">{t.apply}</button></div>
+  </div>
+  <div id="r-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
+  import { singlePdfTool } from '../../lib/single-pdf';
+
+  const t = T();
+  let rot: number[] = [];
+
+  function show(i: number) {
+    const el = tool.get()?.grid.items[i];
+    if (!el) return;
+    const r = rot[i];
+    const odd = Math.abs(r / 90) % 2 === 1;
+    el.querySelector<HTMLElement>('.tw')!.style.setProperty('--r', r + 'deg');
+    const c = el.querySelector<HTMLElement>('canvas, .spinner');
+    if (c) c.style.transform = `rotate(${r}deg)${odd ? ' scale(0.75)' : ''}`;
+    el.classList.toggle('sel', r % 360 !== 0);
+  }
+  const showAll = () => rot.forEach((_, i) => show(i));
+
+  const tool = singlePdfTool({
+    zone: '#rz', work: '#r-work', thumbs: '#r-thumbs', info: '#r-info', msg: '#r-msg',
+    onThumbClick: (i) => { rot[i] += 90; show(i); },
+    onLoad: (l) => {
+      rot = new Array(l.count).fill(0);
+      // re-apply rotation once each thumbnail has rendered
+      const mo = new MutationObserver(showAll);
+      mo.observe($('#r-thumbs'), { childList: true, subtree: true });
+    },
+  });
+
+  $('#r-left').addEventListener('click', () => { rot = rot.map((r) => r - 90); showAll(); });
+  $('#r-right').addEventListener('click', () => { rot = rot.map((r) => r + 90); showAll(); });
+  $('#r-reset').addEventListener('click', () => { rot = rot.map(() => 0); showAll(); });
+
+  $('#r-go').addEventListener('click', async () => {
+    const cur = tool.get();
+    if (!cur) return;
+    const btn = $<HTMLButtonElement>('#r-go');
+    const msg = $('#r-msg');
+    setBusy(btn, true);
+    msg.innerHTML = '';
+    try {
+      const { PDFDocument, degrees } = await import('pdf-lib');
+      const doc = await PDFDocument.load(cur.bytes, { updateMetadata: false });
+      doc.getPages().forEach((p, i) => {
+        const r = (((p.getRotation().angle + rot[i]) % 360) + 360) % 360;
+        p.setRotation(degrees(r));
+      });
+      const blob = pdfBlob(await doc.save({ useObjectStreams: true }));
+      const name = `${baseName(cur.file.name)}-rotated.pdf`;
+      downloadBlob(blob, name);
+      msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="r-dl">${esc(t.download)}</button></div>`;
+      $('#r-dl').addEventListener('click', () => downloadBlob(blob, name));
+    } catch (e) {
+      msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
+    }
+    setBusy(btn, false);
+  });
+</script>

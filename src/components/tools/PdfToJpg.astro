@@ -1,0 +1,103 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="p2j">
+  <Dropzone id="pz" label={t.dropOnePdf} accept="application/pdf,.pdf" multiple={false} btn={t.choose} />
+  <div id="p-work" hidden>
+    <p id="p-info" class="hint"></p>
+    <div class="options">
+      <div>
+        <span class="opt-label">{t.quality}</span>
+        <div class="seg">
+          <label><input type="radio" name="dpi" value="72" /><span>{t.qLow}</span></label>
+          <label><input type="radio" name="dpi" value="150" checked /><span>{t.qMed}</span></label>
+          <label><input type="radio" name="dpi" value="300" /><span>{t.qHigh}</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="p-go">{t.toJpg}</button>
+      <button class="btn btn-ok" id="p-zip" hidden>{t.downloadAll}</button>
+    </div>
+    <div class="progress" id="p-prog" hidden><i></i></div>
+    <div class="thumbs" id="p-out"></div>
+  </div>
+  <div id="p-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, friendlyError, setBusy, canvasToBlob, tick } from '../../lib/common';
+  import { openPdf, renderPage } from '../../lib/pdfjs';
+
+  const t = T();
+  let file: File | null = null;
+  let results: { name: string; blob: Blob }[] = [];
+  const msg = $('#p-msg');
+
+  setupDropzone($('#pz'), (fs) => {
+    const f = fs[0];
+    msg.innerHTML = '';
+    if (!f) return;
+    if (!isPdfFile(f)) { msg.innerHTML = `<div class="notice err">${esc(t.notPdf)}</div>`; return; }
+    file = f;
+    results = [];
+    $('#p-out').innerHTML = '';
+    $('#p-zip').hidden = true;
+    $('#p-info').innerHTML = `<strong>${esc(f.name)}</strong> · ${fmtBytes(f.size)}`;
+    $('#p-work').hidden = false;
+    $('#pz').classList.add('compact');
+  });
+
+  $('#p-go').addEventListener('click', async () => {
+    if (!file) return;
+    const btn = $<HTMLButtonElement>('#p-go');
+    const dpi = Number((document.querySelector('input[name=dpi]:checked') as HTMLInputElement).value);
+    setBusy(btn, true);
+    msg.innerHTML = '';
+    const out = $('#p-out');
+    out.innerHTML = '';
+    results = [];
+    $('#p-zip').hidden = true;
+    const prog = $('#p-prog');
+    const fill = prog.querySelector('i') as HTMLElement;
+    prog.hidden = false;
+    try {
+      const doc = await openPdf(await file.arrayBuffer());
+      const base = baseName(file.name);
+      for (let i = 1; i <= doc.numPages; i++) {
+        fill.style.width = Math.round(((i - 1) / doc.numPages) * 100) + '%';
+        const page = await doc.getPage(i);
+        const canvas = await renderPage(page, dpi / 72, 36_000_000);
+        const blob = await canvasToBlob(canvas, 'image/jpeg', 0.9);
+        canvas.width = canvas.height = 0;
+        page.cleanup();
+        const name = `${base}-${String(i).padStart(String(doc.numPages).length, '0')}.jpg`;
+        results.push({ name, blob });
+        const url = URL.createObjectURL(blob);
+        const el = document.createElement('div');
+        el.className = 'thumb';
+        el.innerHTML = `<div class="tw"><img src="${url}" alt="${esc(t.page)} ${i}" loading="lazy"></div><div class="tn">${esc(t.page)} ${i} · ${fmtBytes(blob.size)}</div><button class="btn btn-sm btn-ok tdl">${esc(t.download)}</button>`;
+        el.querySelector('button')!.addEventListener('click', () => downloadBlob(blob, name));
+        out.appendChild(el);
+        await tick();
+      }
+      await doc.destroy();
+      $('#p-zip').hidden = results.length < 2;
+      if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
+    } catch (e) {
+      msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
+    }
+    prog.hidden = true;
+    setBusy(btn, false);
+  });
+
+  $('#p-zip').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('#p-zip');
+    setBusy(b, true);
+    downloadBlob(await makeZip(results), `${baseName(file!.name)}-jpg.zip`);
+    setBusy(b, false);
+  });
+</script>

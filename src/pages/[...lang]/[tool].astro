@@ -1,0 +1,113 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Icon from '../../components/Icon.astro';
+import Compress from '../../components/tools/Compress.astro';
+import Merge from '../../components/tools/Merge.astro';
+import Split from '../../components/tools/Split.astro';
+import PdfToJpg from '../../components/tools/PdfToJpg.astro';
+import JpgToPdf from '../../components/tools/JpgToPdf.astro';
+import Rotate from '../../components/tools/Rotate.astro';
+import DeletePages from '../../components/tools/DeletePages.astro';
+import { TOOLS, toolBySlug } from '../../i18n/tools';
+import { ui, href, type Lang } from '../../i18n/ui';
+import { SITE } from '../../config';
+
+export function getStaticPaths() {
+  return TOOLS.flatMap((t) => [
+    { params: { lang: undefined, tool: t.slug } },
+    { params: { lang: 'id', tool: t.slug } },
+  ]);
+}
+
+const lang: Lang = Astro.params.lang === 'id' ? 'id' : 'en';
+const tool = toolBySlug(Astro.params.tool!);
+const x = tool.text[lang];
+const s = ui[lang];
+const strip = (h: string) => h.replace(/<[^>]+>/g, '');
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `pdf1mb — ${x.name}`,
+    url: SITE.url + href(lang, tool.slug),
+    description: x.description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (web browser)',
+    inLanguage: lang,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: x.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: x.h1,
+    step: x.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, text: st })),
+  },
+];
+const others = TOOLS.filter((t) => t.slug !== tool.slug);
+---
+<Base lang={lang} slug={tool.slug} title={x.title} description={x.description} jsonld={jsonld}>
+  <div class="wrap">
+    <section class="tool-head">
+      <h1>{x.h1}</h1>
+      <p>{x.intro}</p>
+      <div class="badges"><span class="badge"><Icon name="lock" size={16} /> {s.privacyBadge}</span></div>
+    </section>
+
+    <AdSlot lang={lang} position="top" />
+
+    <script type="application/json" id="t" set:html={JSON.stringify(s.t)} />
+    <section class="panel" id="tool">
+      {tool.slug === 'compress-pdf' && <Compress lang={lang} />}
+      {tool.slug === 'merge-pdf' && <Merge lang={lang} />}
+      {tool.slug === 'split-pdf' && <Split lang={lang} />}
+      {tool.slug === 'pdf-to-jpg' && <PdfToJpg lang={lang} />}
+      {tool.slug === 'jpg-to-pdf' && <JpgToPdf lang={lang} />}
+      {tool.slug === 'rotate-pdf' && <Rotate lang={lang} />}
+      {tool.slug === 'delete-pdf-pages' && <DeletePages lang={lang} />}
+    </section>
+
+    <article class="content narrow">
+      <h2>{s.howTitle}</h2>
+      <ol class="steps">{x.steps.map((st) => <li>{st}</li>)}</ol>
+
+      <AdSlot lang={lang} position="middle" />
+
+      {x.about.map((b) => (
+        <>
+          <h2>{b.h}</h2>
+          {b.p.map((p) => <p set:html={p} />)}
+        </>
+      ))}
+
+      <h2>{s.faqTitle}</h2>
+      <div class="faq">
+        {x.faq.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p set:html={f.a} />
+          </details>
+        ))}
+      </div>
+
+      <h2>{s.otherTools}</h2>
+    </article>
+    <ul class="tool-grid">
+      {others.map((t) => (
+        <li>
+          <a class="tool-card" href={href(lang, t.slug)}>
+            <span class="ti"><Icon name={t.icon} /></span>
+            <div><strong>{t.text[lang].name}</strong><span>{t.text[lang].short}</span></div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <AdSlot lang={lang} position="bottom" />
+  </div>
+</Base>

@@ -1,0 +1,306 @@
+// PDF compression engines. Everything runs in the browser.
+//
+//  light: re-encodes the images inside the PDF as smaller JPEGs. Text, fonts
+//         and vector graphics are untouched, so text stays selectable.
+//  max:   renders every page with pdf.js to a JPEG and rebuilds the PDF from
+//         those images (the approach of pdf1mb.netlify.app). Reaches small
+//         targets reliably; text becomes part of the image.
+import { PDFArray, PDFBool, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, PDFStream } from 'pdf-lib';
+import { canvasToBlob, loadPdfLib, tick } from './common';
+import { openPdf, renderPage } from './pdfjs';
+
+export type Progress = (fraction: number, note?: string) => void;
+export interface CompressResult {
+  bytes: Uint8Array;
+  /** false when a target was given but could not be reached */
+  reached: boolean;
+}
+
+// ---------------------------------------------------------------- helpers
+const N = (s: string) => PDFName.of(s);
+
+async function encodeJpeg(canvas: HTMLCanvasElement, q: number): Promise<Uint8Array> {
+  const blob = await canvasToBlob(canvas, 'image/jpeg', q);
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+function drawScaled(src: CanvasImageSource, w: number, h: number, scale: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  const ctx = c.getContext('2d', { alpha: false })!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function inflate(data: Uint8Array): Promise<Uint8Array> {
+  if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
+  const ds = new DecompressionStream('deflate');
+  const out = new Response(new Blob([data]).stream().pipeThrough(ds));
+  return new Uint8Array(await out.arrayBuffer());
+}
+
+/** Undo PNG row predictors (PDF /Predictor >= 10). */
+function unPng(data: Uint8Array, width: number, colors: number, height: number): Uint8Array {
+  const bpp = colors;
+  const rowLen = width * colors;
+  const out = new Uint8Array(rowLen * height);
+  let prev = new Uint8Array(rowLen);
+  let p = 0;
+  for (let y = 0; y < height; y++) {
+    const type = data[p++];
+    const row = out.subarray(y * rowLen, (y + 1) * rowLen);
+    for (let x = 0; x < rowLen; x++) {
+      const raw = data[p++] ?? 0;
+      const a = x >= bpp ? row[x - bpp] : 0;
+      const b = prev[x];
+      const c = x >= bpp ? prev[x - bpp] : 0;
+      let v: number;
+      switch (type) {
+        case 1: v = raw + a; break;
+        case 2: v = raw + b; break;
+        case 3: v = raw + ((a + b) >> 1); break;
+        case 4: {
+          const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+          v = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+          break;
+        }
+        default: v = raw;
+      }
+      row[x] = v & 255;
+    }
+    prev = row;
+  }
+  return out;
+}
+
+interface Candidate {
+  ref: PDFRef;
+  dict: PDFDict;
+  origSize: number;
+  width: number;
+  height: number;
+  decode: () => Promise<CanvasImageSource>;
+}
+
+function colorComponents(doc: PDFDocument, cs: unknown): number | null {
+  if (cs instanceof PDFName) {
+    const n = cs.decodeText();
+    return n === 'DeviceRGB' || n === 'CalRGB' ? 3 : n === 'DeviceGray' || n === 'CalGray' ? 1 : null;
+  }
+  if (cs instanceof PDFArray && cs.size() >= 2) {
+    const kind = cs.lookup(0);
+    if (kind instanceof PDFName && kind.decodeText() === 'ICCBased') {
+      const icc = cs.lookup(1);
+      const dict = icc instanceof PDFStream ? icc.dict : null;
+      const nObj = dict?.lookup(N('N'));
+      const n = nObj instanceof PDFNumber ? nObj.asNumber() : null;
+      return n === 1 || n === 3 ? n : null;
+    }
+    if (kind instanceof PDFName && (kind.decodeText() === 'CalRGB' || kind.decodeText() === 'CalGray')) {
+      return kind.decodeText() === 'CalRGB' ? 3 : 1;
+    }
+  }
+  return null;
+}
+
+function findImages(doc: PDFDocument): Candidate[] {
+  const out: Candidate[] = [];
+  for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFRawStream)) continue;
+    const d = obj.dict;
+    if (d.lookup(N('Subtype')) !== N('Image')) continue;
+    const size = obj.contents.length;
+    if (size < 12_000) continue; // tiny images are not worth it
+    const im = d.lookup(N('ImageMask'));
+    if (im instanceof PDFBool && im.asBoolean()) continue;
+    if (d.has(N('Decode'))) continue;
+    let filter = d.lookup(N('Filter'));
+    if (filter instanceof PDFArray) {
+      if (filter.size() !== 1) continue;
+      filter = filter.lookup(0);
+    }
+    if (!(filter instanceof PDFName)) continue;
+    const w = (d.lookup(N('Width')) as PDFNumber)?.asNumber?.();
+    const h = (d.lookup(N('Height')) as PDFNumber)?.asNumber?.();
+    const bpcObj = d.lookup(N('BitsPerComponent'));
+    const bpc = bpcObj instanceof PDFNumber ? bpcObj.asNumber() : 8;
+    if (!w || !h || bpc !== 8) continue;
+    const comps = colorComponents(doc, d.lookup(N('ColorSpace')));
+    if (!comps) continue;
+    const data = obj.contents;
+    const fname = filter.decodeText();
+
+    if (fname === 'DCTDecode') {
+      out.push({
+        ref, dict: d, origSize: size, width: w, height: h,
+        decode: async () => {
+          const blob = new Blob([data], { type: 'image/jpeg' });
+          if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
+          return loadImg(blob);
+        },
+      });
+    } else if (fname === 'FlateDecode') {
+      const parms = d.lookup(N('DecodeParms'));
+      let predictor = 1;
+      if (parms instanceof PDFDict) {
+        const p = parms.lookup(N('Predictor'));
+        predictor = p instanceof PDFNumber ? p.asNumber() : 1;
+        const c = parms.lookup(N('Colors'));
+        if (c instanceof PDFNumber && c.asNumber() !== comps) continue;
+      } else if (parms) continue;
+      if (predictor !== 1 && predictor < 10) continue;
+      out.push({
+        ref, dict: d, origSize: size, width: w, height: h,
+        decode: async () => {
+          let raw = await inflate(data);
+          if (predictor >= 10) raw = unPng(raw, w, comps, h);
+          if (raw.length < w * h * comps) throw new Error('short image data');
+          const img = new ImageData(w, h);
+          const px = img.data;
+          for (let i = 0, j = 0; i < w * h; i++) {
+            if (comps === 3) { px[j] = raw[i * 3]; px[j + 1] = raw[i * 3 + 1]; px[j + 2] = raw[i * 3 + 2]; }
+            else { px[j] = px[j + 1] = px[j + 2] = raw[i]; }
+            px[j + 3] = 255;
+            j += 4;
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d')!.putImageData(img, 0, 0);
+          return c;
+        },
+      });
+    }
+  }
+  return out;
+}
+
+function loadImg(blob: Blob): Promise<HTMLImageElement> {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image decode failed')); };
+    img.src = url;
+  });
+}
+
+const KEEP_OUT = ['Filter', 'DecodeParms', 'Length', 'Width', 'Height', 'ColorSpace', 'BitsPerComponent', 'Decode', 'DL'].map(N);
+
+// --------------------------------------------------------------- light mode
+const LIGHT_PRESETS = [
+  { q: 0.8, max: 2400 },
+  { q: 0.68, max: 1800 },
+  { q: 0.55, max: 1500 },
+  { q: 0.45, max: 1200 },
+  { q: 0.35, max: 1000 },
+  { q: 0.28, max: 800 },
+];
+
+export async function compressLight(input: ArrayBuffer, target: number | null, onProgress: Progress): Promise<CompressResult> {
+  const doc = await loadPdfLib(input);
+  const images = findImages(doc);
+  const presets = target ? LIGHT_PRESETS : [LIGHT_PRESETS[1]];
+  let best: Uint8Array | null = null;
+
+  for (let pi = 0; pi < presets.length; pi++) {
+    const { q, max } = presets[pi];
+    for (let i = 0; i < images.length; i++) {
+      const im = images[i];
+      onProgress((pi + i / Math.max(1, images.length)) / presets.length);
+      try {
+        const src = await im.decode();
+        const scale = Math.min(1, max / Math.max(im.width, im.height));
+        const canvas = drawScaled(src, im.width, im.height, scale);
+        if ('close' in (src as any)) (src as ImageBitmap).close?.();
+        const cw = canvas.width, ch = canvas.height;
+        const jpg = await encodeJpeg(canvas, q);
+        canvas.width = canvas.height = 0;
+        if (jpg.length >= im.origSize * 0.92) continue; // not worth replacing
+        const nd = doc.context.obj({}) as PDFDict;
+        for (const [k, v] of im.dict.entries()) if (!KEEP_OUT.includes(k)) nd.set(k, v);
+        nd.set(N('Width'), PDFNumber.of(cw));
+        nd.set(N('Height'), PDFNumber.of(ch));
+        nd.set(N('ColorSpace'), N('DeviceRGB'));
+        nd.set(N('BitsPerComponent'), PDFNumber.of(8));
+        nd.set(N('Filter'), N('DCTDecode'));
+        doc.context.assign(im.ref, PDFRawStream.of(nd, jpg));
+      } catch {
+        // Skip images the browser cannot decode.
+      }
+      await tick();
+    }
+    const out = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+    if (!best || out.length < best.length) best = out;
+    if (!target || out.length <= target) break;
+  }
+  onProgress(1);
+  return { bytes: best!, reached: !target || best!.length <= target };
+}
+
+// ----------------------------------------------------------------- max mode
+const QUALITIES = [0.85, 0.75, 0.66, 0.58, 0.5, 0.42, 0.35, 0.28, 0.22, 0.16];
+
+/** Highest-quality JPEG of the canvas that fits in `budget` bytes. */
+async function encodeToBudget(canvas: HTMLCanvasElement, budget: number): Promise<Uint8Array> {
+  let src = canvas;
+  let smallest: Uint8Array | null = null;
+  for (let round = 0; round < 5; round++) {
+    // binary search over QUALITIES (higher index = lower quality)
+    let lo = 0, hi = QUALITIES.length - 1, found: Uint8Array | null = null;
+    const atLowest = await encodeJpeg(src, QUALITIES[hi]);
+    if (!smallest || atLowest.length < smallest.length) smallest = atLowest;
+    if (atLowest.length <= budget) {
+      found = atLowest;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        const b = await encodeJpeg(src, QUALITIES[mid]);
+        if (b.length <= budget) { found = b; hi = mid; } else lo = mid + 1;
+      }
+      return found;
+    }
+    // Even the lowest quality is too big: shrink the image and try again.
+    const f = Math.max(0.2, Math.min(0.9, Math.sqrt(budget / atLowest.length) * 0.92));
+    const next = drawScaled(src, src.width, src.height, f);
+    if (src !== canvas) src.width = src.height = 0;
+    src = next;
+    if (src.width < 200 && src.height < 200) break;
+  }
+  return smallest!;
+}
+
+export async function compressMax(input: ArrayBuffer, target: number | null, onProgress: Progress): Promise<CompressResult> {
+  const pdf = await openPdf(input);
+  const out = await PDFDocument.create();
+  const n = pdf.numPages;
+  const dpi = target ? 150 : 130;
+  let remaining = target ? target * 0.985 - 2000 - n * 700 : Infinity;
+
+  for (let i = 1; i <= n; i++) {
+    onProgress((i - 1) / n);
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({ scale: 1 });
+    const canvas = await renderPage(page, dpi / 72, 5_000_000);
+    let jpg: Uint8Array;
+    if (target) {
+      const budget = Math.max(3000, remaining / (n - i + 1));
+      jpg = await encodeToBudget(canvas, budget);
+      remaining -= jpg.length;
+    } else {
+      jpg = await encodeJpeg(canvas, 0.6);
+    }
+    canvas.width = canvas.height = 0;
+    page.cleanup();
+    const img = await out.embedJpg(jpg);
+    const p = out.addPage([vp.width, vp.height]);
+    p.drawImage(img, { x: 0, y: 0, width: vp.width, height: vp.height });
+    await tick();
+  }
+  await pdf.destroy();
+  const bytes = await out.save({ useObjectStreams: true });
+  onProgress(1);
+  return { bytes, reached: !target || bytes.length <= target };
+}

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { PAGES } from '../i18n/pages';
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang; page: keyof typeof PAGES }
+const { lang, page } = Astro.props;
+const p = PAGES[page][lang];
+---
+<Base lang={lang} slug={page} title={p.title} description={p.description}>
+  <article class="wrap narrow prose">
+    <h1>{p.h1}</h1>
+    <Fragment set:html={p.html} />
+  </article>
+</Base>

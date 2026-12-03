@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOOLS } from '../i18n/tools';
+---
+<Base lang="en" slug="" title="Page not found — pdf1mb" description="This page does not exist.">
+  <div class="wrap narrow prose" style="text-align:center">
+    <h1>404</h1>
+    <p>Page not found. · Halaman tidak ditemukan.</p>
+    <p><a class="btn" href="/">pdf1mb (English)</a> <a class="btn btn-ghost" href="/id/">pdf1mb (Indonesia)</a></p>
+    <ul class="tool-grid" style="text-align:left">
+      {TOOLS.map((t) => <li><a class="tool-card" href={`/${t.slug}/`}><div><strong>{t.text.en.name}</strong><span>{t.text.id.name}</span></div></a></li>)}
+    </ul>
+  </div>
+</Base>

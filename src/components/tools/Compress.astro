@@ -1,0 +1,177 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+const targets = [
+  ['200', '200 KB'], ['500', '500 KB'], ['1024', '1 MB'], ['2048', '2 MB'], ['0', t.targetNone], ['custom', t.custom],
+];
+---
+<div id="compress">
+  <Dropzone id="cz" label={t.dropPdf} accept="application/pdf,.pdf" btn={t.choose} />
+  <ul class="file-list" id="c-list"></ul>
+
+  <div class="options">
+    <div>
+      <span class="opt-label">{t.mode}</span>
+      <div class="cards">
+        <label><input type="radio" name="mode" value="light" /><span class="card"><strong>{t.modeLight}</strong><small>{t.modeLightHint}</small></span></label>
+        <label><input type="radio" name="mode" value="max" checked /><span class="card"><strong>{t.modeMax}</strong><small>{t.modeMaxHint}</small></span></label>
+      </div>
+    </div>
+    <div>
+      <span class="opt-label">{t.target}</span>
+      <div class="seg">
+        {targets.map(([v, l]) => (
+          <label><input type="radio" name="target" value={v} checked={v === '1024'} /><span>{l}</span></label>
+        ))}
+      </div>
+      <div id="custom-wrap" hidden style="margin-top:10px">
+        <input class="input" id="custom-kb" type="number" min="20" step="10" inputmode="numeric" placeholder={t.customKb} aria-label={t.customKb} value="300" />
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="c-go" disabled>{t.compress}</button>
+    <button class="btn btn-ok" id="c-zip" hidden>{t.downloadAll}</button>
+    <button class="btn btn-ghost" id="c-clear" hidden>{t.clear}</button>
+  </div>
+  <div id="c-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy } from '../../lib/common';
+
+  interface Item { file: File; el: HTMLElement; result?: Blob; status: 'new' | 'busy' | 'done' | 'err' }
+  const t = T();
+  const items: Item[] = [];
+  const list = $('#c-list');
+  const go = $<HTMLButtonElement>('#c-go');
+  const zipBtn = $<HTMLButtonElement>('#c-zip');
+  const clearBtn = $<HTMLButtonElement>('#c-clear');
+  const msg = $('#c-msg');
+
+  const radios = (name: string) => Array.from(document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`));
+  radios('target').forEach((r) => r.addEventListener('change', () => {
+    $('#custom-wrap').hidden = r.value !== 'custom' || !r.checked;
+  }));
+
+  function targetBytes(): number | null {
+    const v = radios('target').find((r) => r.checked)!.value;
+    if (v === 'custom') {
+      const kb = Number(($<HTMLInputElement>('#custom-kb')).value);
+      return kb > 0 ? Math.round(kb * 1024) : null;
+    }
+    const kb = Number(v);
+    return kb > 0 ? kb * 1024 : null;
+  }
+  const mode = () => radios('mode').find((r) => r.checked)!.value as 'light' | 'max';
+
+  function refresh() {
+    go.disabled = !items.some((i) => i.status !== 'busy');
+    const done = items.filter((i) => i.result);
+    zipBtn.hidden = done.length < 2;
+    clearBtn.hidden = items.length === 0;
+  }
+
+  function setMeta(it: Item, html: string, cls = '') {
+    const m = it.el.querySelector('.fi-meta')!;
+    m.className = 'fi-meta ' + cls;
+    m.innerHTML = html;
+  }
+
+  function add(files: File[]) {
+    msg.innerHTML = '';
+    for (const file of files) {
+      if (!isPdfFile(file)) { msg.innerHTML = `<div class="notice err">${esc(file.name)}: ${esc(t.notPdf)}</div>`; continue; }
+      const el = document.createElement('li');
+      el.className = 'file-item';
+      el.innerHTML = `<div class="fi-icon">PDF</div><div class="fi-main"><div class="fi-name">${esc(file.name)}</div><div class="fi-meta">${fmtBytes(file.size)}</div><div class="progress" hidden><i></i></div></div><div class="fi-actions"><button class="icon-btn rm" title="${esc(t.remove)}" aria-label="${esc(t.remove)}">✕</button></div>`;
+      const it: Item = { file, el, status: 'new' };
+      el.querySelector('.rm')!.addEventListener('click', () => {
+        if (it.status === 'busy') return;
+        items.splice(items.indexOf(it), 1);
+        el.remove();
+        refresh();
+      });
+      items.push(it);
+      list.appendChild(el);
+    }
+    refresh();
+  }
+
+  setupDropzone($('#cz'), add);
+
+  go.addEventListener('click', async () => {
+    const target = targetBytes();
+    const m = mode();
+    setBusy(go, true);
+    msg.innerHTML = '';
+    const { compressLight, compressMax } = await import('../../lib/compress');
+    for (const it of items) {
+      if (it.status === 'busy') continue;
+      it.status = 'busy';
+      it.result = undefined;
+      it.el.querySelector('.dl')?.remove();
+      const bar = it.el.querySelector('.progress') as HTMLElement;
+      const fill = bar.querySelector('i') as HTMLElement;
+      bar.hidden = false;
+      fill.style.width = '0%';
+      setMeta(it, `${fmtBytes(it.file.size)} · ${esc(t.processing)}`);
+      try {
+        const orig = it.file.size;
+        let out: Blob;
+        let note = '';
+        let cls = 'ok';
+        if (target && orig <= target) {
+          out = it.file;
+          note = t.already;
+        } else {
+          const buf = await it.file.arrayBuffer();
+          const fn = m === 'light' ? compressLight : compressMax;
+          const r = await fn(buf, target, (f) => { fill.style.width = Math.round(f * 100) + '%'; });
+          if (r.bytes.length >= orig) {
+            out = it.file;
+            note = m === 'light' ? `${t.noGain} ${t.tryMax}` : t.noGain;
+            cls = 'warn';
+          } else {
+            out = pdfBlob(r.bytes);
+            if (!r.reached) { note = t.notReached + (m === 'light' ? ' ' + t.tryMax : ''); cls = 'warn'; }
+          }
+        }
+        it.result = out;
+        it.status = 'done';
+        const pct = Math.round((1 - out.size / orig) * 100);
+        setMeta(it, `${fmtBytes(orig)} → <strong>${fmtBytes(out.size)}</strong>${pct > 0 ? ` (−${pct}% ${esc(t.saved)})` : ''}${note ? `<br>${esc(note)}` : ''}`, cls);
+        const dl = document.createElement('button');
+        dl.className = 'btn btn-sm btn-ok dl';
+        dl.textContent = t.download;
+        dl.addEventListener('click', () => downloadBlob(it.result!, `${baseName(it.file.name)}-pdf1mb.pdf`));
+        it.el.querySelector('.fi-actions')!.prepend(dl);
+      } catch (e) {
+        it.status = 'err';
+        setMeta(it, esc(friendlyError(e)), 'err');
+      }
+      bar.hidden = true;
+      refresh();
+    }
+    setBusy(go, false);
+    refresh();
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    setBusy(zipBtn, true);
+    const files = items.filter((i) => i.result).map((i) => ({ name: `${baseName(i.file.name)}-pdf1mb.pdf`, blob: i.result! }));
+    downloadBlob(await makeZip(files), 'pdf1mb-compressed.zip');
+    setBusy(zipBtn, false);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    if (items.some((i) => i.status === 'busy')) return;
+    items.length = 0;
+    list.innerHTML = '';
+    msg.innerHTML = '';
+    refresh();
+  });
+</script>

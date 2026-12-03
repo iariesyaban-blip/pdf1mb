@@ -1,0 +1,93 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="merge">
+  <Dropzone id="mz" label={t.dropPdf} accept="application/pdf,.pdf" btn={t.choose} />
+  <p class="hint" id="m-hint" hidden>{t.dragHint}</p>
+  <ul class="file-list" id="m-list"></ul>
+  <div class="actions">
+    <button class="btn" id="m-go" disabled>{t.merge}</button>
+    <button class="btn btn-ghost" id="m-clear" hidden>{t.clear}</button>
+  </div>
+  <div id="m-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, fmtBytes, isPdfFile, setupDropzone, downloadBlob, pdfBlob, friendlyError, setBusy, loadPdfLib } from '../../lib/common';
+
+  const t = T();
+  const files: File[] = [];
+  const list = $('#m-list');
+  const go = $<HTMLButtonElement>('#m-go');
+  const clearBtn = $<HTMLButtonElement>('#m-clear');
+  const msg = $('#m-msg');
+
+  function render() {
+    list.innerHTML = '';
+    files.forEach((f, i) => {
+      const li = document.createElement('li');
+      li.className = 'file-item';
+      li.innerHTML = `<div class="fi-icon">${i + 1}</div><div class="fi-main"><div class="fi-name">${esc(f.name)}</div><div class="fi-meta">${fmtBytes(f.size)}</div></div>
+        <div class="fi-actions">
+          <button class="icon-btn" data-a="up" ${i === 0 ? 'disabled' : ''} aria-label="${esc(t.moveUp)}" title="${esc(t.moveUp)}">↑</button>
+          <button class="icon-btn" data-a="down" ${i === files.length - 1 ? 'disabled' : ''} aria-label="${esc(t.moveDown)}" title="${esc(t.moveDown)}">↓</button>
+          <button class="icon-btn" data-a="rm" aria-label="${esc(t.remove)}" title="${esc(t.remove)}">✕</button>
+        </div>`;
+      li.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+        b.addEventListener('click', () => {
+          const a = b.dataset.a;
+          if (a === 'rm') files.splice(i, 1);
+          if (a === 'up' && i > 0) [files[i - 1], files[i]] = [files[i], files[i - 1]];
+          if (a === 'down' && i < files.length - 1) [files[i + 1], files[i]] = [files[i], files[i + 1]];
+          render();
+        }),
+      );
+      list.appendChild(li);
+    });
+    go.disabled = files.length < 2;
+    clearBtn.hidden = files.length === 0;
+    $('#m-hint').hidden = files.length < 2;
+  }
+
+  setupDropzone($('#mz'), (fs) => {
+    msg.innerHTML = '';
+    for (const f of fs) {
+      if (isPdfFile(f)) files.push(f);
+      else msg.innerHTML = `<div class="notice err">${esc(f.name)}: ${esc(t.notPdf)}</div>`;
+    }
+    render();
+  });
+
+  clearBtn.addEventListener('click', () => { files.length = 0; msg.innerHTML = ''; render(); });
+
+  go.addEventListener('click', async () => {
+    if (files.length < 2) { msg.innerHTML = `<div class="notice err">${esc(t.needTwo)}</div>`; return; }
+    setBusy(go, true);
+    msg.innerHTML = '';
+    try {
+      const { PDFDocument } = await import('pdf-lib');
+      const out = await PDFDocument.create();
+      for (const f of files) {
+        let src;
+        try {
+          src = await loadPdfLib(await f.arrayBuffer());
+        } catch (e) {
+          throw new Error(`${f.name}: ${friendlyError(e)}`);
+        }
+        const pages = await out.copyPages(src, src.getPageIndices());
+        pages.forEach((p) => out.addPage(p));
+      }
+      const bytes = await out.save({ useObjectStreams: true });
+      const blob = pdfBlob(bytes);
+      downloadBlob(blob, 'pdf1mb-merged.pdf');
+      msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${out.getPageCount()} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="m-dl">${esc(t.download)}</button></div>`;
+      $('#m-dl').addEventListener('click', () => downloadBlob(blob, 'pdf1mb-merged.pdf'));
+    } catch (e: any) {
+      msg.innerHTML = `<div class="notice err">${esc(e?.message?.includes(':') ? e.message : friendlyError(e))}</div>`;
+    }
+    setBusy(go, false);
+  });
+</script>

@@ -1,0 +1,7 @@
+# Old-style or common alternative URLs
+/compress  /compress-pdf/  301
+/merge     /merge-pdf/     301
+/split     /split-pdf/     301
+/id/kompres-pdf  /id/compress-pdf/  301
+/id/gabung-pdf   /id/merge-pdf/     301
+/id/pisah-pdf    /id/split-pdf/     301
