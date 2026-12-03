@@ -4,6 +4,7 @@ import { SITE } from '../config';
 import { ui, href, type Lang } from '../i18n/ui';
 import { TOOLS } from '../i18n/tools';
 import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   lang: Lang;
@@ -41,7 +42,16 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     <meta property="og:locale" content={s.ogLocale} />
     <meta property="og:locale:alternate" content={ui[other].ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#e5484d" />
+    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Apply the saved light/dark choice before the page paints (no flash).
+      try {
+        var th = localStorage.getItem('theme');
+        if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th);
+      } catch (e) {}
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -56,13 +66,16 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="logo" href={href(lang)} aria-label="pdf1mb home">
-          <span class="logo-mark">PDF</span><span class="logo-text">1mb</span>
+          <Logo id="lg-h" />
         </a>
         <nav class="header-nav" aria-label="Main">
-          <a href={href(lang) + '#tools'}>{s.navTools}</a>
+          <a class="nav-tools" href={href(lang) + '#tools'}>{s.navTools}</a>
           <a class="lang-link" href={href(other, slug)} hreflang={other} lang={other} title={s.langSwitch}>
             <Icon name="globe" size={18} /> {s.langSwitchShort}
           </a>
+          <button type="button" class="theme-btn" id="theme-btn" aria-label={s.themeToggle} title={s.themeToggle}>
+            <Icon name="sun" size={18} class="i-sun" /><Icon name="moon" size={18} class="i-moon" />
+          </button>
         </nav>
       </div>
     </header>
@@ -88,7 +101,7 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     <footer class="site-footer">
       <div class="wrap footer-grid">
         <div>
-          <a class="logo" href={href(lang)}><span class="logo-mark">PDF</span><span class="logo-text">1mb</span></a>
+          <a class="logo" href={href(lang)}><Logo id="lg-f" size={30} /></a>
           <p class="muted">{s.footerNote}</p>
         </div>
         <nav aria-label={s.navTools}>
@@ -116,6 +129,14 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         });
       }
+      // Light/dark toggle. Follows the system until the user picks one.
+      const root = document.documentElement;
+      document.getElementById('theme-btn')?.addEventListener('click', () => {
+        const cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        const next = cur === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch {}
+      });
       // Suggest the other language once, based on the browser language.
       const box = document.getElementById('lang-suggest');
       if (box) {

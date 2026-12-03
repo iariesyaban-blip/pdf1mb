@@ -34,6 +34,7 @@ export const ui = {
     suggestLangBtn: 'Buka versi Bahasa Indonesia',
     close: 'Close',
     install: 'Install app',
+    themeToggle: 'Switch light/dark mode',
     offlineReady: 'Ready to work offline',
     // ---- tool UI (sent to the browser) ----
     t: {
@@ -148,6 +149,7 @@ export const ui = {
     suggestLangBtn: 'Open the English version',
     close: 'Tutup',
     install: 'Pasang aplikasi',
+    themeToggle: 'Ganti mode terang/gelap',
     offlineReady: 'Siap dipakai offline',
     t: {
       drop: 'Taruh file di sini atau ketuk untuk memilih',

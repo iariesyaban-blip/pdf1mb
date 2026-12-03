@@ -16,7 +16,7 @@ const c = {
   en: {
     title: 'pdf1mb — Free PDF Tools: Compress PDF to 1MB, Merge, Split, Convert',
     description: 'Compress PDF to 1MB, 500KB or 200KB, merge, split and convert PDFs for free. Everything runs in your browser, so your files are never uploaded.',
-    h1: 'Free PDF tools that keep your files private',
+    h1: 'Free PDF tools that keep your files <em>private</em>',
     lead: 'Compress, merge, split and convert PDFs on your phone or computer. No upload, no sign-up, no watermark.',
     toolsTitle: 'Choose a tool',
     whyTitle: 'Why pdf1mb?',
@@ -36,7 +36,7 @@ const c = {
   id: {
     title: 'pdf1mb — Alat PDF Gratis: Kompres PDF ke 1MB, Gabung, Pisah, Ubah',
     description: 'Kompres PDF ke 1MB, 500KB atau 200KB, gabung, pisah dan ubah PDF secara gratis. Semua berjalan di browser, jadi file kamu tidak pernah diunggah.',
-    h1: 'Alat PDF gratis yang menjaga privasi file kamu',
+    h1: 'Alat PDF gratis yang menjaga <em>privasi</em> file kamu',
     lead: 'Kompres, gabung, pisah dan ubah PDF di HP atau laptop. Tanpa upload, tanpa daftar, tanpa watermark.',
     toolsTitle: 'Pilih alat',
     whyTitle: 'Kenapa pdf1mb?',
@@ -73,8 +73,12 @@ const jsonld = [
 <Base lang={lang} slug="" title={c.title} description={c.description} jsonld={jsonld}>
   <div class="wrap">
     <section class="hero">
-      <h1>{c.h1}</h1>
+      <h1 set:html={c.h1} />
       <p class="lead">{c.lead}</p>
+      <div class="hero-cta">
+        <a class="btn" href={href(lang, 'compress-pdf')}><Icon name="compress" size={20} /> {TOOLS[0].text[lang].name}</a>
+        <a class="btn btn-ghost" href="#tools">{s.navTools}</a>
+      </div>
       <div class="badges"><span class="badge"><Icon name="lock" size={16} /> {s.privacyBadge}</span></div>
     </section>
 
