@@ -98,14 +98,9 @@ const others = TOOLS.filter((t) => t.slug !== tool.slug);
 
       <h2>{s.otherTools}</h2>
     </article>
-    <ul class="tool-grid">
+    <ul class="mini-grid">
       {others.map((t) => (
-        <li>
-          <a class="tool-card" href={href(lang, t.slug)}>
-            <span class="ti"><Icon name={t.icon} /></span>
-            <div><strong>{t.text[lang].name}</strong><span>{t.text[lang].short}</span></div>
-          </a>
-        </li>
+        <li><a class="mini" href={href(lang, t.slug)}><span class="ti"><Icon name={t.icon} size={20} /></span>{t.text[lang].name}</a></li>
       ))}
     </ul>
     <AdSlot lang={lang} position="bottom" />

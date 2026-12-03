@@ -42,7 +42,7 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     <meta property="og:locale" content={s.ogLocale} />
     <meta property="og:locale:alternate" content={ui[other].ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1f4d" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
@@ -69,7 +69,14 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
           <Logo id="lg-h" />
         </a>
         <nav class="header-nav" aria-label="Main">
-          <a class="nav-tools" href={href(lang) + '#tools'}>{s.navTools}</a>
+          <details class="menu" id="tools-menu">
+            <summary><Icon name="grid" size={18} /> <span class="menu-label">{s.navTools}</span></summary>
+            <div class="menu-pop">
+              {TOOLS.map((t) => (
+                <a href={href(lang, t.slug)}><span class="ti"><Icon name={t.icon} size={18} /></span>{t.text[lang].name}</a>
+              ))}
+            </div>
+          </details>
           <a class="lang-link" href={href(other, slug)} hreflang={other} lang={other} title={s.langSwitch}>
             <Icon name="globe" size={18} /> {s.langSwitchShort}
           </a>
@@ -99,24 +106,15 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     </section>
 
     <footer class="site-footer">
-      <div class="wrap footer-grid">
-        <div>
-          <a class="logo" href={href(lang)}><Logo id="lg-f" size={30} /></a>
-          <p class="muted">{s.footerNote}</p>
-        </div>
-        <nav aria-label={s.navTools}>
-          <ul>
-            {TOOLS.map((t) => <li><a href={href(lang, t.slug)}>{t.text[lang].name}</a></li>)}
-          </ul>
-        </nav>
-        <nav aria-label="pdf1mb">
-          <ul>
-            <li><a href={href(lang, 'about')}>{s.navAbout}</a></li>
-            <li><a href={href(lang, 'contact')}>{s.navContact}</a></li>
-            <li><a href={href(lang, 'privacy')}>{s.privacy}</a></li>
-            <li><a href={href(lang, 'terms')}>{s.terms}</a></li>
-            <li><a href={href(other, slug)} hreflang={other} lang={other}>{s.langSwitch}</a></li>
-          </ul>
+      <div class="wrap footer-simple">
+        <a class="logo" href={href(lang)}><Logo id="lg-f" size={28} /></a>
+        <p class="muted small">{s.footerNote}</p>
+        <nav class="footer-links" aria-label="pdf1mb">
+          <a href={href(lang, 'about')}>{s.navAbout}</a>
+          <a href={href(lang, 'contact')}>{s.navContact}</a>
+          <a href={href(lang, 'privacy')}>{s.privacy}</a>
+          <a href={href(lang, 'terms')}>{s.terms}</a>
+          <a href={href(other, slug)} hreflang={other} lang={other}>{s.langSwitch}</a>
         </nav>
       </div>
       <div class="wrap muted small copy">© {new Date().getFullYear()} pdf1mb.com. {s.rights}</div>
@@ -129,6 +127,11 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         });
       }
+      // Close the tools menu when tapping outside it.
+      const menu = document.getElementById('tools-menu') as HTMLDetailsElement | null;
+      document.addEventListener('click', (e) => {
+        if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+      });
       // Light/dark toggle. Follows the system until the user picks one.
       const root = document.documentElement;
       document.getElementById('theme-btn')?.addEventListener('click', () => {
