@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Icon from '../../components/Icon.astro';
+import Compress from '../../components/tools/Compress.astro';
 import { TOOLS } from '../../i18n/tools';
 import { ui, href, type Lang } from '../../i18n/ui';
 import { SITE } from '../../config';
@@ -100,11 +101,10 @@ const jsonld = [
           <div class="slide" aria-hidden="true"><p class="h1" set:html={h} /><p class="lead">{sub}</p></div>
         ))}
       </div>
-      <a class="hero-tool" href={href(lang, TOOLS[0].slug)}>
-        <span class="ht-icon"><Icon name="compress" size={28} /></span>
-        <span class="ht-text"><strong>{TOOLS[0].text[lang].name}</strong><span>{TOOLS[0].text[lang].short}</span></span>
-        <span class="ht-go">{c.start} →</span>
-      </a>
+      <script type="application/json" id="t" set:html={JSON.stringify(s.t)} />
+      <section class="panel home-tool" id="tool" aria-label={TOOLS[0].text[lang].name}>
+        <Compress lang={lang} />
+      </section>
       <ul class="trust">
         {c.features.filter((f) => f[0] !== 'phone').map(([icon, h]) => <li><Icon name={icon} size={16} /> {h}</li>)}
       </ul>

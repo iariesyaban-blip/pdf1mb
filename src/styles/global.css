@@ -372,3 +372,6 @@ h1 em, .hero .h1 em { font-style: normal; background: var(--grad-text); -webkit-
   .advanced .adv-chev, .advanced::details-content { transition: none; }
   .advanced[open] .adv-body { animation: none; }
 }
+
+/* Compress tool right on the homepage */
+.home-tool { max-width: 720px; margin: 26px auto 0; text-align: left; }
