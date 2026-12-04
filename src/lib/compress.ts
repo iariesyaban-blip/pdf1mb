@@ -203,14 +203,15 @@ const LIGHT_PRESETS = [
 export async function compressLight(input: ArrayBuffer, target: number | null, onProgress: Progress): Promise<CompressResult> {
   const doc = await loadPdfLib(input);
   const images = findImages(doc);
-  const presets = target ? LIGHT_PRESETS : [LIGHT_PRESETS[1]];
-  let best: Uint8Array | null = null;
+  const originals = images.map((im) => doc.context.lookup(im.ref));
 
-  for (let pi = 0; pi < presets.length; pi++) {
-    const { q, max } = presets[pi];
+  /** Re-encode every image with one preset and return the saved PDF. */
+  const pass = async ({ q, max }: { q: number; max: number }, report: (f: number) => void) => {
     for (let i = 0; i < images.length; i++) {
       const im = images[i];
-      onProgress((pi + i / Math.max(1, images.length)) / presets.length);
+      report(i / Math.max(1, images.length));
+      // Start from the original image each pass, so an earlier, lower quality pass never leaks through.
+      doc.context.assign(im.ref, originals[i]!);
       try {
         const src = await im.decode();
         const scale = Math.min(1, max / Math.max(im.width, im.height));
@@ -233,12 +234,37 @@ export async function compressLight(input: ArrayBuffer, target: number | null, o
       }
       await tick();
     }
-    const out = await doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+    return doc.save({ useObjectStreams: true, updateFieldAppearances: false });
+  };
+
+  if (!target) {
+    const out = await pass(LIGHT_PRESETS[1], onProgress);
+    onProgress(1);
+    return { bytes: out, reached: true };
+  }
+
+  // Walk down the presets until one fits the target.
+  const steps = LIGHT_PRESETS.length + 2;
+  let best: Uint8Array | null = null;
+  let fitAt = -1;
+  for (let pi = 0; pi < LIGHT_PRESETS.length; pi++) {
+    const out = await pass(LIGHT_PRESETS[pi], (f) => onProgress((pi + f) / steps));
     if (!best || out.length < best.length) best = out;
-    if (!target || out.length <= target) break;
+    if (out.length <= target) { best = out; fitAt = pi; break; }
+  }
+
+  // The presets are coarse, so the first fitting one can land far below the
+  // target. Try two in-between settings (best quality first) to use the room.
+  if (fitAt > 0) {
+    const hi = LIGHT_PRESETS[fitAt - 1], lo = LIGHT_PRESETS[fitAt];
+    for (const [k, t] of [[0, 2 / 3], [1, 1 / 3]] as const) {
+      const mid = { q: lo.q + (hi.q - lo.q) * t, max: Math.round(lo.max + (hi.max - lo.max) * t) };
+      const out = await pass(mid, (f) => onProgress((LIGHT_PRESETS.length + k + f) / steps));
+      if (out.length <= target) { best = out; break; }
+    }
   }
   onProgress(1);
-  return { bytes: best!, reached: !target || best!.length <= target };
+  return { bytes: best!, reached: best!.length <= target };
 }
 
 // ----------------------------------------------------------------- max mode
