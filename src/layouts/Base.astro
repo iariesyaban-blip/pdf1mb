@@ -43,7 +43,7 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
     <meta property="og:locale:alternate" content={ui[other].ogLocale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b1f4d" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
       // Apply the saved light/dark choice before the page paints (no flash).
@@ -63,7 +63,7 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" id="site-header">
       <div class="wrap header-inner">
         <a class="logo" href={href(lang)} aria-label="pdf1mb home">
           <Logo id="lg-h" />
@@ -126,6 +126,13 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(() => {});
         });
+      }
+      // Header turns into a floating rounded pill once the page is scrolled.
+      const header = document.getElementById('site-header');
+      if (header) {
+        const onScroll = () => header.classList.toggle('is-pill', window.scrollY > 24);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
       }
       // Close the tools menu when tapping outside it.
       const menu = document.getElementById('tools-menu') as HTMLDetailsElement | null;
