@@ -142,11 +142,11 @@ const jsonld = [
       slides[i].classList.remove('is-on');
       slides[i].classList.add('is-off');
       const prev = slides[i];
-      setTimeout(() => prev.classList.remove('is-off'), 700);
+      setTimeout(() => prev.classList.remove('is-off'), 1000);
       i = n % slides.length;
       slides[i].classList.add('is-on');
     };
-    const start = () => { stop(); timer = window.setInterval(() => show(i + 1), 3200); };
+    const start = () => { stop(); timer = window.setInterval(() => show(i + 1), 5500); };
     const stop = () => window.clearInterval(timer);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
     start();

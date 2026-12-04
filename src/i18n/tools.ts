@@ -6,7 +6,7 @@ export interface ToolText {
   short: string; // one line for cards
   title: string; // <title>
   description: string; // meta description
-  h1: string;
+  h1: string; // wrap the highlighted words in *stars* (shown in blue)
   intro: string;
   steps: string[];
   about: { h: string; p: string[] }[];
@@ -46,7 +46,7 @@ export const TOOLS: Tool[] = [
         title: 'Compress PDF to 1MB, 500KB or 200KB — Free & Private | pdf1mb',
         description:
           'Reduce PDF file size to 1MB, 500KB, 200KB or a custom size. Free, no upload, no sign-up. Works on phone and computer, right in your browser.',
-        h1: 'Compress PDF to the size you need',
+        h1: 'Compress PDF to *the size you need*',
         intro:
           'Shrink a PDF to 1MB, 200KB or any size, right on your device.',
         steps: [
@@ -102,7 +102,7 @@ export const TOOLS: Tool[] = [
         title: 'Kompres PDF ke 1MB, 500KB, 200KB — Gratis & Aman | pdf1mb',
         description:
           'Kecilkan ukuran PDF jadi 1MB, 500KB, 200KB atau ukuran sendiri. Gratis, tanpa upload, tanpa daftar. Bisa di HP dan laptop langsung dari browser.',
-        h1: 'Kompres PDF sesuai ukuran yang kamu butuhkan',
+        h1: 'Kompres PDF *sesuai ukuran* yang kamu butuhkan',
         intro:
           'Kecilkan PDF jadi 1MB, 200KB atau ukuran apa pun, langsung di perangkatmu.',
         steps: [
@@ -164,7 +164,7 @@ export const TOOLS: Tool[] = [
         title: 'Merge PDF Files Online — Free, No Upload | pdf1mb',
         description:
           'Combine multiple PDF files into one document. Reorder files before merging. Free, private and works offline in your browser.',
-        h1: 'Merge PDF files into one',
+        h1: 'Merge PDF files *into one*',
         intro:
           'Join CVs, certificates and scans into one tidy PDF.',
         steps: [
@@ -209,7 +209,7 @@ export const TOOLS: Tool[] = [
         title: 'Gabungkan PDF Online — Gratis, Tanpa Upload | pdf1mb',
         description:
           'Gabungkan banyak file PDF menjadi satu dokumen. Atur urutan sebelum digabung. Gratis, aman, dan bisa offline langsung di browser.',
-        h1: 'Gabungkan file PDF jadi satu',
+        h1: 'Gabungkan file PDF *jadi satu*',
         intro:
           'Satukan CV, ijazah dan hasil scan jadi satu PDF yang rapi.',
         steps: [
@@ -260,7 +260,7 @@ export const TOOLS: Tool[] = [
         title: 'Split PDF — Extract Pages Online for Free | pdf1mb',
         description:
           'Split a PDF into single pages or custom ranges, or extract only the pages you need. Free, private, no upload.',
-        h1: 'Split a PDF or extract pages',
+        h1: 'Split a PDF or *extract pages*',
         intro:
           'Take out the pages you need, or save every page as its own PDF.',
         steps: [
@@ -301,7 +301,7 @@ export const TOOLS: Tool[] = [
         title: 'Pisahkan PDF — Ambil Halaman PDF Gratis | pdf1mb',
         description:
           'Pisahkan PDF per halaman atau rentang halaman, atau ambil hanya halaman yang dibutuhkan. Gratis, aman, tanpa upload.',
-        h1: 'Pisahkan PDF atau ambil halaman tertentu',
+        h1: 'Pisahkan PDF atau *ambil halaman tertentu*',
         intro:
           'Ambil halaman yang dibutuhkan, atau jadikan tiap halaman PDF sendiri.',
         steps: [
@@ -348,7 +348,7 @@ export const TOOLS: Tool[] = [
         title: 'PDF to JPG Converter — Free, High Quality | pdf1mb',
         description:
           'Convert PDF pages to JPG images in standard or high quality. Download one page or all pages as a ZIP. Free and private.',
-        h1: 'Convert PDF to JPG images',
+        h1: 'Convert PDF to *JPG images*',
         intro:
           'Save each PDF page as a JPG, ready for WhatsApp or slides.',
         steps: [
@@ -383,7 +383,7 @@ export const TOOLS: Tool[] = [
         title: 'Ubah PDF ke JPG — Gratis, Kualitas Tinggi | pdf1mb',
         description:
           'Ubah halaman PDF menjadi gambar JPG dengan kualitas standar atau tinggi. Unduh satu halaman atau semuanya dalam ZIP. Gratis dan aman.',
-        h1: 'Ubah PDF menjadi gambar JPG',
+        h1: 'Ubah PDF menjadi *gambar JPG*',
         intro:
           'Simpan tiap halaman PDF jadi JPG, siap dikirim lewat WhatsApp.',
         steps: [
@@ -424,7 +424,7 @@ export const TOOLS: Tool[] = [
         title: 'JPG to PDF Converter — Photos to PDF for Free | pdf1mb',
         description:
           'Convert JPG, PNG and WebP images into one PDF. Choose A4 or Letter, margins and orientation. Free, private, works on mobile.',
-        h1: 'Convert JPG images to PDF',
+        h1: 'Convert JPG images *to PDF*',
         intro:
           'Turn phone photos of a document into one neat PDF.',
         steps: [
@@ -460,7 +460,7 @@ export const TOOLS: Tool[] = [
         title: 'Ubah JPG ke PDF — Foto Jadi PDF Gratis | pdf1mb',
         description:
           'Ubah gambar JPG, PNG dan WebP menjadi satu PDF. Pilih A4 atau Letter, margin dan orientasi. Gratis, aman, bisa di HP.',
-        h1: 'Ubah gambar JPG menjadi PDF',
+        h1: 'Ubah gambar JPG *menjadi PDF*',
         intro:
           'Ubah foto dokumen dari HP jadi satu PDF yang rapi.',
         steps: [
@@ -502,7 +502,7 @@ export const TOOLS: Tool[] = [
         title: 'HEIC to JPG Converter — iPhone Photos to JPG Free | pdf1mb',
         description:
           'Convert HEIC photos from iPhone to JPG in your browser. Batch convert, download as ZIP, and shrink each photo under 1MB, 500KB or 200KB. Free, no upload.',
-        h1: 'Convert HEIC to JPG',
+        h1: 'Convert HEIC *to JPG*',
         intro:
           'Turn iPhone photos into JPG that every website accepts.',
         steps: [
@@ -548,7 +548,7 @@ export const TOOLS: Tool[] = [
         title: 'Ubah HEIC ke JPG — Foto iPhone Jadi JPG Gratis | pdf1mb',
         description:
           'Ubah foto HEIC dari iPhone ke JPG langsung di browser. Bisa banyak sekaligus, unduh ZIP, dan kecilkan tiap foto di bawah 1MB, 500KB atau 200KB. Gratis, tanpa upload.',
-        h1: 'Ubah HEIC ke JPG',
+        h1: 'Ubah HEIC *ke JPG*',
         intro:
           'Ubah foto iPhone jadi JPG yang diterima semua situs pendaftaran.',
         steps: [
@@ -600,7 +600,7 @@ export const TOOLS: Tool[] = [
         title: 'HEIC to PDF Converter — iPhone Photos to PDF Free | pdf1mb',
         description:
           'Convert HEIC photos from iPhone into one PDF. Choose A4 or Letter, order the pages and download. Free, private, nothing is uploaded.',
-        h1: 'Convert HEIC to PDF',
+        h1: 'Convert HEIC *to PDF*',
         intro:
           'Put iPhone photos of a document into one neat PDF.',
         steps: [
@@ -636,7 +636,7 @@ export const TOOLS: Tool[] = [
         title: 'Ubah HEIC ke PDF — Foto iPhone Jadi PDF Gratis | pdf1mb',
         description:
           'Ubah foto HEIC dari iPhone menjadi satu PDF. Pilih A4 atau Letter, atur urutan halaman, lalu unduh. Gratis, aman, tanpa upload.',
-        h1: 'Ubah HEIC ke PDF',
+        h1: 'Ubah HEIC *ke PDF*',
         intro:
           'Satukan foto dokumen dari iPhone jadi satu PDF yang rapi.',
         steps: [
@@ -678,7 +678,7 @@ export const TOOLS: Tool[] = [
         title: 'Rotate PDF Pages Online — Free | pdf1mb',
         description:
           'Rotate one page or all pages of a PDF and save it permanently. Free, private and works in your browser.',
-        h1: 'Rotate PDF pages',
+        h1: 'Rotate *PDF pages*',
         intro:
           'Fix sideways or upside-down pages and save the PDF.',
         steps: [
@@ -709,7 +709,7 @@ export const TOOLS: Tool[] = [
         title: 'Putar Halaman PDF Online — Gratis | pdf1mb',
         description:
           'Putar satu atau semua halaman PDF dan simpan permanen. Gratis, aman, dan langsung di browser.',
-        h1: 'Putar halaman PDF',
+        h1: 'Putar *halaman PDF*',
         intro:
           'Betulkan halaman yang miring atau terbalik, lalu simpan PDF-nya.',
         steps: [
@@ -746,7 +746,7 @@ export const TOOLS: Tool[] = [
         title: 'Delete Pages from PDF — Free & Private | pdf1mb',
         description:
           'Remove blank or unwanted pages from a PDF. See every page, tap to delete, and save. Free, no upload.',
-        h1: 'Delete pages from a PDF',
+        h1: 'Delete pages *from a PDF*',
         intro:
           'Remove blank or unwanted pages and save a clean PDF.',
         steps: [
@@ -777,7 +777,7 @@ export const TOOLS: Tool[] = [
         title: 'Hapus Halaman PDF — Gratis & Aman | pdf1mb',
         description:
           'Hapus halaman kosong atau yang tidak diperlukan dari PDF. Lihat semua halaman, ketuk untuk menghapus, lalu simpan. Gratis, tanpa upload.',
-        h1: 'Hapus halaman dari PDF',
+        h1: 'Hapus halaman *dari PDF*',
         intro:
           'Buang halaman kosong atau yang tidak perlu, lalu simpan PDF-nya.',
         steps: [
