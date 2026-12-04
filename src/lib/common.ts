@@ -26,7 +26,7 @@ export function isPdfFile(f: File) {
   return f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 }
 export function isImageFile(f: File) {
-  return /^image\/(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name);
+  return /^image\/(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|hif)$/i.test(f.name);
 }
 
 /** Wire a dropzone: click to choose, drag and drop, and paste. */

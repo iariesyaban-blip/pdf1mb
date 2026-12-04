@@ -7,6 +7,7 @@ import Merge from '../../components/tools/Merge.astro';
 import Split from '../../components/tools/Split.astro';
 import PdfToJpg from '../../components/tools/PdfToJpg.astro';
 import JpgToPdf from '../../components/tools/JpgToPdf.astro';
+import HeicToJpg from '../../components/tools/HeicToJpg.astro';
 import Rotate from '../../components/tools/Rotate.astro';
 import DeletePages from '../../components/tools/DeletePages.astro';
 import { TOOLS, toolBySlug } from '../../i18n/tools';
@@ -69,6 +70,8 @@ const others = TOOLS.filter((t) => t.slug !== tool.slug);
       {tool.slug === 'split-pdf' && <Split lang={lang} />}
       {tool.slug === 'pdf-to-jpg' && <PdfToJpg lang={lang} />}
       {tool.slug === 'jpg-to-pdf' && <JpgToPdf lang={lang} />}
+      {tool.slug === 'heic-to-jpg' && <HeicToJpg lang={lang} />}
+      {tool.slug === 'heic-to-pdf' && <JpgToPdf lang={lang} heic />}
       {tool.slug === 'rotate-pdf' && <Rotate lang={lang} />}
       {tool.slug === 'delete-pdf-pages' && <DeletePages lang={lang} />}
     </section>

@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "astro": "^5.18.2",
+    "heic-to": "^1.6.7",
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38"

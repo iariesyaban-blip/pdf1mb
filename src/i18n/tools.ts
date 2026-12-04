@@ -48,7 +48,7 @@ export const TOOLS: Tool[] = [
           'Reduce PDF file size to 1MB, 500KB, 200KB or a custom size. Free, no upload, no sign-up. Works on phone and computer, right in your browser.',
         h1: 'Compress PDF to the size you need',
         intro:
-          'Make a PDF small enough for email, online forms and job applications. Pick a target such as 1MB or 200KB and pdf1mb does the rest, right on your device.',
+          'Shrink a PDF to 1MB, 200KB or any size, right on your device.',
         steps: [
           'Choose one or more PDF files.',
           'Slide to the maximum size you need, for example 1MB or 500KB.',
@@ -104,7 +104,7 @@ export const TOOLS: Tool[] = [
           'Kecilkan ukuran PDF jadi 1MB, 500KB, 200KB atau ukuran sendiri. Gratis, tanpa upload, tanpa daftar. Bisa di HP dan laptop langsung dari browser.',
         h1: 'Kompres PDF sesuai ukuran yang kamu butuhkan',
         intro:
-          'Kecilkan PDF untuk email, formulir online, daftar sekolah, CPNS atau lamaran kerja. Pilih target seperti 1MB atau 200KB, lalu pdf1mb mengerjakan sisanya langsung di perangkatmu.',
+          'Kecilkan PDF jadi 1MB, 200KB atau ukuran apa pun, langsung di perangkatmu.',
         steps: [
           'Pilih satu atau beberapa file PDF.',
           'Geser slider ke ukuran maksimal yang kamu butuhkan, misalnya 1MB atau 500KB.',
@@ -166,7 +166,7 @@ export const TOOLS: Tool[] = [
           'Combine multiple PDF files into one document. Reorder files before merging. Free, private and works offline in your browser.',
         h1: 'Merge PDF files into one',
         intro:
-          'Put your CV, certificates and cover letter into a single PDF, or join scanned pages together. Choose the files, set the order and download one tidy document.',
+          'Join CVs, certificates and scans into one tidy PDF.',
         steps: [
           'Choose two or more PDF files.',
           'Use the arrows to put them in the right order.',
@@ -211,7 +211,7 @@ export const TOOLS: Tool[] = [
           'Gabungkan banyak file PDF menjadi satu dokumen. Atur urutan sebelum digabung. Gratis, aman, dan bisa offline langsung di browser.',
         h1: 'Gabungkan file PDF jadi satu',
         intro:
-          'Satukan CV, ijazah, sertifikat dan surat lamaran dalam satu PDF, atau gabungkan halaman hasil scan. Pilih file, atur urutannya, lalu unduh satu dokumen yang rapi.',
+          'Satukan CV, ijazah dan hasil scan jadi satu PDF yang rapi.',
         steps: [
           'Pilih dua file PDF atau lebih.',
           'Gunakan tombol panah untuk mengatur urutan.',
@@ -262,7 +262,7 @@ export const TOOLS: Tool[] = [
           'Split a PDF into single pages or custom ranges, or extract only the pages you need. Free, private, no upload.',
         h1: 'Split a PDF or extract pages',
         intro:
-          'Need only page 3 of a long document? Or want every page as its own file? Split your PDF in seconds, without uploading it anywhere.',
+          'Take out the pages you need, or save every page as its own PDF.',
         steps: [
           'Choose a PDF file.',
           'Pick how to split: every page, custom ranges, or selected pages.',
@@ -303,7 +303,7 @@ export const TOOLS: Tool[] = [
           'Pisahkan PDF per halaman atau rentang halaman, atau ambil hanya halaman yang dibutuhkan. Gratis, aman, tanpa upload.',
         h1: 'Pisahkan PDF atau ambil halaman tertentu',
         intro:
-          'Cuma butuh halaman 3 dari dokumen panjang? Atau ingin setiap halaman jadi file sendiri? Pisahkan PDF dalam hitungan detik tanpa mengunggahnya ke mana pun.',
+          'Ambil halaman yang dibutuhkan, atau jadikan tiap halaman PDF sendiri.',
         steps: [
           'Pilih satu file PDF.',
           'Pilih cara memisah: per halaman, rentang sendiri, atau halaman terpilih.',
@@ -350,7 +350,7 @@ export const TOOLS: Tool[] = [
           'Convert PDF pages to JPG images in standard or high quality. Download one page or all pages as a ZIP. Free and private.',
         h1: 'Convert PDF to JPG images',
         intro:
-          'Save each page of a PDF as a JPG image, ready to share on WhatsApp, post on social media or insert into a presentation.',
+          'Save each PDF page as a JPG, ready for WhatsApp or slides.',
         steps: [
           'Choose a PDF file.',
           'Pick the image quality.',
@@ -385,7 +385,7 @@ export const TOOLS: Tool[] = [
           'Ubah halaman PDF menjadi gambar JPG dengan kualitas standar atau tinggi. Unduh satu halaman atau semuanya dalam ZIP. Gratis dan aman.',
         h1: 'Ubah PDF menjadi gambar JPG',
         intro:
-          'Simpan setiap halaman PDF sebagai gambar JPG, siap dikirim lewat WhatsApp, diunggah ke media sosial, atau dimasukkan ke presentasi.',
+          'Simpan tiap halaman PDF jadi JPG, siap dikirim lewat WhatsApp.',
         steps: [
           'Pilih satu file PDF.',
           'Pilih kualitas gambar.',
@@ -426,7 +426,7 @@ export const TOOLS: Tool[] = [
           'Convert JPG, PNG and WebP images into one PDF. Choose A4 or Letter, margins and orientation. Free, private, works on mobile.',
         h1: 'Convert JPG images to PDF',
         intro:
-          'Took photos of a document with your phone? Turn them into one neat PDF in seconds. Works with JPG, PNG and WebP.',
+          'Turn phone photos of a document into one neat PDF.',
         steps: [
           'Choose your images.',
           'Put them in order and pick a page size and margin.',
@@ -445,7 +445,7 @@ export const TOOLS: Tool[] = [
           privacyFaqEn,
           {
             q: 'Which image formats are supported?',
-            a: 'JPG, PNG and WebP. HEIC photos from iPhone are usually converted to JPG automatically when you choose them in the browser.',
+            a: 'JPG, PNG and WebP, plus HEIC photos from iPhone. For a PDF made only of iPhone photos, see <a href="../heic-to-pdf/">HEIC to PDF</a>.',
           },
           {
             q: 'How do I scan a document with my phone?',
@@ -462,7 +462,7 @@ export const TOOLS: Tool[] = [
           'Ubah gambar JPG, PNG dan WebP menjadi satu PDF. Pilih A4 atau Letter, margin dan orientasi. Gratis, aman, bisa di HP.',
         h1: 'Ubah gambar JPG menjadi PDF',
         intro:
-          'Habis memotret dokumen pakai HP? Ubah foto-fotonya jadi satu PDF yang rapi dalam hitungan detik. Bisa untuk JPG, PNG dan WebP.',
+          'Ubah foto dokumen dari HP jadi satu PDF yang rapi.',
         steps: [
           'Pilih gambar-gambarmu.',
           'Atur urutannya, lalu pilih ukuran halaman dan margin.',
@@ -481,11 +481,187 @@ export const TOOLS: Tool[] = [
           privacyFaqId,
           {
             q: 'Format gambar apa saja yang didukung?',
-            a: 'JPG, PNG dan WebP. Foto HEIC dari iPhone biasanya otomatis diubah ke JPG saat dipilih lewat browser.',
+            a: 'JPG, PNG dan WebP, juga foto HEIC dari iPhone. Untuk PDF dari foto iPhone, lihat <a href="../heic-to-pdf/">HEIC ke PDF</a>.',
           },
           {
             q: 'Bagaimana cara scan dokumen pakai HP?',
             a: 'Foto setiap halaman di tempat yang terang, dengan HP lurus di atas kertas. Lalu pilih semua fotonya di sini dan buat PDF.',
+          },
+          freeFaqId,
+        ],
+      },
+    },
+  },
+  {
+    slug: 'heic-to-jpg',
+    icon: 'camera',
+    text: {
+      en: {
+        name: 'HEIC to JPG',
+        short: 'Turn iPhone photos into JPG that every site accepts.',
+        title: 'HEIC to JPG Converter — iPhone Photos to JPG Free | pdf1mb',
+        description:
+          'Convert HEIC photos from iPhone to JPG in your browser. Batch convert, download as ZIP, and shrink each photo under 1MB, 500KB or 200KB. Free, no upload.',
+        h1: 'Convert HEIC to JPG',
+        intro:
+          'Turn iPhone photos into JPG that every website accepts.',
+        steps: [
+          'Choose one or more HEIC photos.',
+          'Pick “Best quality” or a maximum size such as 200 KB.',
+          'Tap “Convert to JPG” and download each photo, or all of them as a ZIP.',
+        ],
+        about: [
+          {
+            h: 'Why do websites reject HEIC?',
+            p: [
+              'HEIC (also called HEIF) is the photo format iPhones use since iOS 11. It saves space, but most upload forms, Windows apps and older Android phones only accept <strong>JPG</strong> or PNG. Converting to JPG fixes the “file type not supported” error.',
+              'Many registration and application forms also limit photo size, for example to 200 KB or 500 KB. Choose a maximum size and pdf1mb lowers the JPG quality, and the resolution only if needed, until each photo fits.',
+            ],
+          },
+          {
+            h: 'Need a PDF instead?',
+            p: [
+              'Use <a href="../heic-to-pdf/">HEIC to PDF</a> to put several iPhone photos into one PDF document, for example the pages of a scanned form.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqEn,
+          {
+            q: 'Will the photo lose quality?',
+            a: 'With “Best quality” the JPG looks the same as the original. A smaller maximum size lowers quality a little; 500 KB is still sharp for most uses, 200 KB is fine for ID and profile photos.',
+          },
+          {
+            q: 'Why does the first photo take a few seconds?',
+            a: 'Most browsers cannot read HEIC on their own, so pdf1mb loads a HEIC decoder the first time you convert. After that it is saved in your browser and works even offline. Safari on iPhone and Mac reads HEIC directly.',
+          },
+          {
+            q: 'Can I stop my iPhone from taking HEIC photos?',
+            a: 'Yes. Open Settings → Camera → Formats and choose “Most Compatible”. New photos are then saved as JPG. Photos you already took stay HEIC, so convert them here.',
+          },
+          freeFaqEn,
+        ],
+      },
+      id: {
+        name: 'HEIC ke JPG',
+        short: 'Ubah foto iPhone jadi JPG yang diterima semua situs.',
+        title: 'Ubah HEIC ke JPG — Foto iPhone Jadi JPG Gratis | pdf1mb',
+        description:
+          'Ubah foto HEIC dari iPhone ke JPG langsung di browser. Bisa banyak sekaligus, unduh ZIP, dan kecilkan tiap foto di bawah 1MB, 500KB atau 200KB. Gratis, tanpa upload.',
+        h1: 'Ubah HEIC ke JPG',
+        intro:
+          'Ubah foto iPhone jadi JPG yang diterima semua situs pendaftaran.',
+        steps: [
+          'Pilih satu atau beberapa foto HEIC.',
+          'Pilih “Kualitas terbaik” atau ukuran maksimal, misalnya 200 KB.',
+          'Ketuk “Ubah ke JPG” lalu unduh tiap foto, atau semuanya sekaligus dalam ZIP.',
+        ],
+        about: [
+          {
+            h: 'Kenapa file HEIC ditolak?',
+            p: [
+              'HEIC (atau HEIF) adalah format foto bawaan iPhone sejak iOS 11. Ukurannya hemat, tapi kebanyakan formulir upload, aplikasi Windows dan HP Android lama hanya menerima <strong>JPG</strong> atau PNG. Mengubahnya ke JPG mengatasi pesan “format file tidak didukung”.',
+              'Banyak formulir pendaftaran juga membatasi ukuran foto, misalnya maksimal 200 KB atau 500 KB. Pilih ukuran maksimal, lalu pdf1mb menurunkan kualitas JPG (dan resolusinya bila perlu) sampai setiap foto pas.',
+            ],
+          },
+          {
+            h: 'Butuh PDF?',
+            p: [
+              'Pakai <a href="../heic-to-pdf/">HEIC ke PDF</a> untuk menggabungkan beberapa foto iPhone jadi satu dokumen PDF, misalnya foto halaman KK, ijazah atau formulir.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqId,
+          {
+            q: 'Apakah kualitas fotonya turun?',
+            a: 'Dengan “Kualitas terbaik”, hasil JPG terlihat sama dengan aslinya. Ukuran maksimal yang lebih kecil sedikit menurunkan kualitas; 500 KB masih tajam untuk kebanyakan keperluan, 200 KB cukup untuk pas foto dan foto profil.',
+          },
+          {
+            q: 'Kenapa foto pertama butuh beberapa detik?',
+            a: 'Kebanyakan browser belum bisa membaca HEIC sendiri, jadi pdf1mb memuat pengubah HEIC saat pertama kali dipakai. Setelah itu tersimpan di browser dan tetap jalan meski offline. Safari di iPhone dan Mac bisa membaca HEIC langsung.',
+          },
+          {
+            q: 'Bisakah iPhone langsung memotret dalam JPG?',
+            a: 'Bisa. Buka Pengaturan → Kamera → Format, lalu pilih “Paling Kompatibel”. Foto baru akan tersimpan sebagai JPG. Foto lama tetap HEIC, jadi ubah di sini.',
+          },
+          freeFaqId,
+        ],
+      },
+    },
+  },
+  {
+    slug: 'heic-to-pdf',
+    icon: 'doc',
+    text: {
+      en: {
+        name: 'HEIC to PDF',
+        short: 'Put iPhone photos into one PDF.',
+        title: 'HEIC to PDF Converter — iPhone Photos to PDF Free | pdf1mb',
+        description:
+          'Convert HEIC photos from iPhone into one PDF. Choose A4 or Letter, order the pages and download. Free, private, nothing is uploaded.',
+        h1: 'Convert HEIC to PDF',
+        intro:
+          'Put iPhone photos of a document into one neat PDF.',
+        steps: [
+          'Choose your HEIC photos.',
+          'Put them in order and pick a page size and margin.',
+          'Tap “Create PDF” and download it.',
+        ],
+        about: [
+          {
+            h: 'From iPhone photo to PDF document',
+            p: [
+              'Each photo becomes one page, centred on an <strong>A4</strong> or <strong>Letter</strong> page, or a page the same size as the photo. Rotation from the camera is applied automatically. You can mix HEIC with JPG and PNG.',
+              'If the PDF is too large for the website, shrink it with <a href="../compress-pdf/">Compress PDF</a>. To get separate JPG files instead, use <a href="../heic-to-jpg/">HEIC to JPG</a>.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqEn,
+          {
+            q: 'Why does the first photo take a few seconds?',
+            a: 'Most browsers cannot read HEIC on their own, so pdf1mb loads a HEIC decoder the first time you use it. After that it is saved in your browser and works offline.',
+          },
+          {
+            q: 'How do I find the HEIC files on Windows or Android?',
+            a: 'HEIC photos usually arrive by AirDrop, cable, Google Drive or as email attachments. Save them to your device, then choose them here.',
+          },
+          freeFaqEn,
+        ],
+      },
+      id: {
+        name: 'HEIC ke PDF',
+        short: 'Jadikan foto iPhone satu file PDF.',
+        title: 'Ubah HEIC ke PDF — Foto iPhone Jadi PDF Gratis | pdf1mb',
+        description:
+          'Ubah foto HEIC dari iPhone menjadi satu PDF. Pilih A4 atau Letter, atur urutan halaman, lalu unduh. Gratis, aman, tanpa upload.',
+        h1: 'Ubah HEIC ke PDF',
+        intro:
+          'Satukan foto dokumen dari iPhone jadi satu PDF yang rapi.',
+        steps: [
+          'Pilih foto-foto HEIC.',
+          'Atur urutannya, lalu pilih ukuran halaman dan margin.',
+          'Ketuk “Buat PDF” dan unduh hasilnya.',
+        ],
+        about: [
+          {
+            h: 'Dari foto iPhone jadi dokumen PDF',
+            p: [
+              'Setiap foto jadi satu halaman, di tengah halaman <strong>A4</strong> atau <strong>Letter</strong>, atau seukuran fotonya. Arah foto dari kamera otomatis dibetulkan. Bisa dicampur dengan JPG dan PNG.',
+              'Kalau PDF terlalu besar untuk situs tujuan, kecilkan dengan <a href="../compress-pdf/">Kompres PDF</a>. Kalau butuh file JPG terpisah, pakai <a href="../heic-to-jpg/">HEIC ke JPG</a>.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqId,
+          {
+            q: 'Kenapa foto pertama butuh beberapa detik?',
+            a: 'Kebanyakan browser belum bisa membaca HEIC sendiri, jadi pdf1mb memuat pengubah HEIC saat pertama kali dipakai. Setelah itu tersimpan di browser dan tetap jalan meski offline.',
+          },
+          {
+            q: 'Di mana file HEIC di laptop atau HP Android?',
+            a: 'Foto HEIC biasanya datang lewat AirDrop, kabel data, Google Drive atau lampiran email. Simpan dulu ke perangkatmu, lalu pilih di sini.',
           },
           freeFaqId,
         ],
@@ -504,7 +680,7 @@ export const TOOLS: Tool[] = [
           'Rotate one page or all pages of a PDF and save it permanently. Free, private and works in your browser.',
         h1: 'Rotate PDF pages',
         intro:
-          'Scanned a page sideways? Rotate single pages or the whole document and save the fixed PDF.',
+          'Fix sideways or upside-down pages and save the PDF.',
         steps: [
           'Choose a PDF file.',
           'Tap a page to rotate it, or rotate all pages at once.',
@@ -535,7 +711,7 @@ export const TOOLS: Tool[] = [
           'Putar satu atau semua halaman PDF dan simpan permanen. Gratis, aman, dan langsung di browser.',
         h1: 'Putar halaman PDF',
         intro:
-          'Hasil scan miring atau terbalik? Putar satu halaman atau seluruh dokumen, lalu simpan PDF yang sudah benar.',
+          'Betulkan halaman yang miring atau terbalik, lalu simpan PDF-nya.',
         steps: [
           'Pilih satu file PDF.',
           'Ketuk halaman untuk memutarnya, atau putar semua sekaligus.',
@@ -572,7 +748,7 @@ export const TOOLS: Tool[] = [
           'Remove blank or unwanted pages from a PDF. See every page, tap to delete, and save. Free, no upload.',
         h1: 'Delete pages from a PDF',
         intro:
-          'Remove blank pages, ads or pages you do not want to share. See all pages, tap the ones to remove and save a clean PDF.',
+          'Remove blank or unwanted pages and save a clean PDF.',
         steps: [
           'Choose a PDF file.',
           'Tap the pages you want to delete.',
@@ -603,7 +779,7 @@ export const TOOLS: Tool[] = [
           'Hapus halaman kosong atau yang tidak diperlukan dari PDF. Lihat semua halaman, ketuk untuk menghapus, lalu simpan. Gratis, tanpa upload.',
         h1: 'Hapus halaman dari PDF',
         intro:
-          'Buang halaman kosong atau halaman yang tidak ingin dibagikan. Lihat semua halaman, ketuk yang ingin dihapus, dan simpan PDF yang bersih.',
+          'Buang halaman kosong atau yang tidak perlu, lalu simpan PDF-nya.',
         steps: [
           'Pilih satu file PDF.',
           'Ketuk halaman yang ingin dihapus.',

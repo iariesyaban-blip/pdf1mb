@@ -1,0 +1,173 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+---
+<div id="h2j">
+  <Dropzone id="hz" label={t.dropHeic} accept=".heic,.heif,.hif,image/heic,image/heif,image/*" btn={t.choose} />
+  <ul class="file-list" id="h-list"></ul>
+  <div class="options" id="h-opts" hidden>
+    <div>
+      <span class="opt-label">{t.heicSize}</span>
+      <div class="seg">
+        <label><input type="radio" name="hsize" value="0" checked /><span>{t.heicBest}</span></label>
+        <label><input type="radio" name="hsize" value="1024" /><span>1 MB</span></label>
+        <label><input type="radio" name="hsize" value="500" /><span>500 KB</span></label>
+        <label><input type="radio" name="hsize" value="200" /><span>200 KB</span></label>
+        <label><input type="radio" name="hsize" value="100" /><span>100 KB</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="h-go" disabled>{t.toJpg}</button>
+    <button class="btn btn-ok" id="h-zip" hidden>{t.downloadAll}</button>
+    <button class="btn btn-ghost" id="h-clear" hidden>{t.clear}</button>
+  </div>
+  <div class="progress" id="h-prog" hidden><i></i></div>
+  <p class="hint" id="h-status" hidden></p>
+  <div class="thumbs" id="h-out"></div>
+  <div id="h-msg"></div>
+</div>
+
+<script>
+  import { $, T, esc, fmtBytes, baseName, isImageFile, setupDropzone, downloadBlob, makeZip, setBusy, canvasToBlob, tick } from '../../lib/common';
+  import { decodeImage, isHeicName, preloadHeic } from '../../lib/heic';
+
+  const t = T();
+  const files: File[] = [];
+  let results: { name: string; blob: Blob }[] = [];
+  const list = $('#h-list');
+  const go = $<HTMLButtonElement>('#h-go');
+  const msg = $('#h-msg');
+  const out = $('#h-out');
+  const status = $('#h-status');
+
+  function render() {
+    list.innerHTML = '';
+    files.forEach((f, i) => {
+      const li = document.createElement('li');
+      li.className = 'file-item';
+      const ext = (f.name.match(/\.([^.]+)$/)?.[1] || 'IMG').slice(0, 4).toUpperCase();
+      li.innerHTML = `<div class="fi-icon">${esc(ext)}</div><div class="fi-main"><div class="fi-name">${esc(f.name)}</div><div class="fi-meta">${fmtBytes(f.size)}</div></div>
+        <div class="fi-actions"><button class="icon-btn" aria-label="${esc(t.remove)}">✕</button></div>`;
+      li.querySelector('button')!.addEventListener('click', () => { files.splice(i, 1); render(); });
+      list.appendChild(li);
+    });
+    go.disabled = files.length === 0;
+    $('#h-clear').hidden = files.length === 0 && results.length === 0;
+    $('#h-opts').hidden = files.length === 0;
+  }
+
+  function resetResults() {
+    out.querySelectorAll('img').forEach((im) => URL.revokeObjectURL(im.src));
+    out.innerHTML = '';
+    results = [];
+    $('#h-zip').hidden = true;
+  }
+
+  setupDropzone($('#hz'), (fs) => {
+    msg.innerHTML = '';
+    const bad: string[] = [];
+    for (const f of fs) {
+      if (isImageFile(f) || /^$|octet-stream/.test(f.type)) files.push(f);
+      else bad.push(f.name);
+      if (isHeicName(f)) preloadHeic(); // start loading the decoder while the user picks options
+    }
+    if (bad.length) msg.innerHTML = `<div class="notice err">${esc(bad.join(', '))}: ${esc(t.notImg)}</div>`;
+    resetResults();
+    render();
+  });
+
+  $('#h-clear').addEventListener('click', () => { files.length = 0; resetResults(); msg.innerHTML = ''; render(); });
+
+  /** Encode as JPEG, lowering quality and then resolution until it fits maxBytes (0 = no limit). */
+  async function toJpeg(src: CanvasImageSource, w: number, h: number, maxBytes: number): Promise<Blob> {
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d', { alpha: false })!;
+    let scale = Math.min(1, 8000 / Math.max(w, h));
+    let best: Blob | null = null;
+    for (let round = 0; round < 8; round++) {
+      c.width = Math.max(1, Math.round(w * scale));
+      c.height = Math.max(1, Math.round(h * scale));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      const top = await canvasToBlob(c, 'image/jpeg', 0.92);
+      if (!maxBytes || top.size <= maxBytes) { best = top; break; }
+      // Binary search the quality between 0.45 and 0.92.
+      let lo = 0.45, hi = 0.92, found: Blob | null = null;
+      const low = await canvasToBlob(c, 'image/jpeg', lo);
+      if (low.size <= maxBytes) {
+        found = low;
+        for (let k = 0; k < 6; k++) {
+          const q = (lo + hi) / 2;
+          const b = await canvasToBlob(c, 'image/jpeg', q);
+          if (b.size <= maxBytes) { found = b; lo = q; } else hi = q;
+        }
+      }
+      if (found) { best = found; break; }
+      best = low;
+      // Still too big at low quality: shrink the picture and try again.
+      scale *= Math.max(0.5, Math.min(0.9, Math.sqrt(maxBytes / low.size) * 0.95));
+      await tick();
+    }
+    c.width = c.height = 0;
+    return best!;
+  }
+
+  go.addEventListener('click', async () => {
+    if (!files.length) return;
+    setBusy(go, true);
+    msg.innerHTML = '';
+    resetResults();
+    const maxBytes = Number((document.querySelector('input[name=hsize]:checked') as HTMLInputElement).value) * 1000; // forms often mean 1 KB = 1000 bytes, so stay under both
+    const prog = $('#h-prog');
+    const fill = prog.querySelector('i') as HTMLElement;
+    prog.hidden = false;
+    const errors: string[] = [];
+    const slow = setTimeout(() => { status.textContent = t.heicLoading; status.hidden = false; }, 1500);
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      fill.style.width = Math.round((i / files.length) * 100) + '%';
+      try {
+        const d = await decodeImage(f, t.notImg);
+        clearTimeout(slow);
+        status.hidden = true;
+        const blob = await toJpeg(d.source, d.width, d.height, maxBytes);
+        d.close();
+        const name = baseName(f.name) + '.jpg';
+        results.push({ name, blob });
+        const url = URL.createObjectURL(blob);
+        const el = document.createElement('div');
+        el.className = 'thumb';
+        el.innerHTML = `<div class="tw"><img src="${url}" alt="${esc(name)}" loading="lazy"></div><div class="tn">${esc(name)}<br>${fmtBytes(blob.size)}</div><button class="btn btn-sm btn-ok tdl">${esc(t.download)}</button>`;
+        el.querySelector('button')!.addEventListener('click', () => downloadBlob(blob, name));
+        out.appendChild(el);
+      } catch (e: any) {
+        errors.push(f.name);
+      }
+      await tick();
+    }
+    clearTimeout(slow);
+    status.hidden = true;
+    prog.hidden = true;
+    if (errors.length) msg.innerHTML = `<div class="notice err">${esc(errors.join(', '))}: ${esc(t.notImg)}</div>`;
+    if (results.length) {
+      const total = results.reduce((a, r) => a + r.blob.size, 0);
+      msg.innerHTML += `<div class="notice ok">${esc(t.done)} · ${results.length} JPG · ${fmtBytes(total)}</div>`;
+    }
+    $('#h-zip').hidden = results.length < 2;
+    if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
+    setBusy(go, false);
+    $('#h-clear').hidden = false;
+  });
+
+  $('#h-zip').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('#h-zip');
+    setBusy(b, true);
+    downloadBlob(await makeZip(results), 'pdf1mb-heic-jpg.zip');
+    setBusy(b, false);
+  });
+</script>
