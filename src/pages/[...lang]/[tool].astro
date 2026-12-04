@@ -47,7 +47,7 @@ const jsonld = [
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: x.h1,
+    name: x.h1.replace(/\*/g, ''),
     step: x.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, text: st })),
   },
 ];
@@ -56,7 +56,7 @@ const others = TOOLS.filter((t) => t.slug !== tool.slug);
 <Base lang={lang} slug={tool.slug} title={x.title} description={x.description} jsonld={jsonld}>
   <div class="wrap">
     <section class="tool-head">
-      <h1>{x.h1}</h1>
+      <h1 set:html={x.h1.replace(/\*(.+?)\*/g, '<em>$1</em>')} />
       <p>{x.intro}</p>
       <div class="badges"><span class="badge"><Icon name="lock" size={16} /> {s.privacyBadge}</span></div>
     </section>
