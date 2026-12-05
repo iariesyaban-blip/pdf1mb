@@ -20,6 +20,7 @@ npm run build    # output in dist/
 
 ## Settings
 Edit `src/config.ts`: contact email, donate links (Saweria / Ko-fi), and the
+Google Analytics 4 measurement ID (`gaMeasurementId`, e.g. `G-AB12CD34EF`; empty = Analytics off), and the
 Google AdSense publisher ID + ad slot IDs. Ads stay hidden until the ID is set.
 When AdSense approves you, also add `public/ads.txt` with the line Google gives you.
 

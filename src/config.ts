@@ -11,6 +11,9 @@ export const SITE = {
     id: 'https://saweria.co/pdf1mb', // Saweria (Indonesia)
     en: 'https://ko-fi.com/pdf1mb', // Ko-fi (global)
   },
+  // Google Analytics 4 measurement ID, e.g. 'G-AB12CD34EF'.
+  // Leave empty to turn Analytics off (no Google script is loaded).
+  gaMeasurementId: '',
   // Google AdSense publisher ID, e.g. 'ca-pub-1234567890123456'.
   // Leave empty until AdSense approves the site. While empty, ad slots
   // stay invisible and no AdSense script is loaded.
