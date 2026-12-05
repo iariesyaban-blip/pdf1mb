@@ -107,12 +107,32 @@ function colorComponents(doc: PDFDocument, cs: unknown): number | null {
   return null;
 }
 
+/**
+ * Images used as a transparency mask (/SMask) or stencil mask (/Mask) of
+ * another image. These must stay single-channel (DeviceGray): a canvas JPEG is
+ * always RGB, and an RGB soft mask makes Acrobat show "An error exists on this
+ * page". So they are never re-encoded.
+ */
+function maskRefs(doc: PDFDocument): Set<string> {
+  const refs = new Set<string>();
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFStream)) continue;
+    for (const key of ['SMask', 'Mask']) {
+      const v = obj.dict.get(N(key));
+      if (v instanceof PDFRef) refs.add(v.toString());
+    }
+  }
+  return refs;
+}
+
 function findImages(doc: PDFDocument): Candidate[] {
   const out: Candidate[] = [];
+  const masks = maskRefs(doc);
   for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
     if (!(obj instanceof PDFRawStream)) continue;
     const d = obj.dict;
     if (d.lookup(N('Subtype')) !== N('Image')) continue;
+    if (masks.has(ref.toString())) continue;
     const size = obj.contents.length;
     if (size < 12_000) continue; // tiny images are not worth it
     const im = d.lookup(N('ImageMask'));
