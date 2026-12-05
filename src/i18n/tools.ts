@@ -28,11 +28,11 @@ const privacyFaqId: FAQ = {
 };
 const freeFaqEn: FAQ = {
   q: 'Is pdf1mb really free?',
-  a: 'Yes. There is no sign-up, no watermark and no daily limit. The site is supported by ads and by optional donations.',
+  a: 'Yes. There is no sign-up, no watermark and no daily limit. The site is supported by ads and by optional tips.',
 };
 const freeFaqId: FAQ = {
   q: 'Apakah pdf1mb benar-benar gratis?',
-  a: 'Ya. Tanpa daftar akun, tanpa watermark, dan tanpa batas harian. Situs ini dibiayai oleh iklan dan donasi sukarela.',
+  a: 'Ya. Tanpa daftar akun, tanpa watermark, dan tanpa batas harian. Situs ini dibiayai oleh iklan dan tip sukarela.',
 };
 
 export const TOOLS: Tool[] = [
