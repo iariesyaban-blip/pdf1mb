@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Icon from '../../components/Icon.astro';
 import { TOOLS } from '../../i18n/tools';
+import { GUIDES, guidesUi } from '../../i18n/guides';
 import { ui, href, type Lang } from '../../i18n/ui';
 import { SITE } from '../../config';
 
@@ -125,6 +126,12 @@ const jsonld = [
       <div class="faq">
         {c.faq.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
       </div>
+
+      <h2>{guidesUi[lang].nav}</h2>
+      <ul class="guide-links">
+        {GUIDES.map((g) => <li><a href={href(lang, 'guides/' + g.slug)}>{g.text[lang].h1.replace(/\*/g, '')}</a></li>)}
+      </ul>
+      <p><a href={href(lang, 'guides')}>{guidesUi[lang].all} →</a></p>
     </div>
     <AdSlot lang={lang} position="bottom" />
   </div>

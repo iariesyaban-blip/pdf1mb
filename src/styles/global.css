@@ -380,3 +380,25 @@ h1 em, .hero .h1 em { font-style: normal; background: var(--grad-text); -webkit-
   .advanced .adv-chev, .advanced::details-content { transition: none; }
   .advanced[open] .adv-body { animation: none; }
 }
+
+/* guides */
+.guide-page { padding-top: 8px; }
+.crumbs { margin: 20px 0 0; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.guide h1 { margin-top: 12px; }
+.guide ol, .guide ul { padding-left: 1.3em; }
+.guide li { margin-bottom: 6px; }
+.table-wrap { overflow-x: auto; margin: 12px 0; }
+.guide table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.guide th, .guide td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.guide th { background: var(--surface-2); }
+.guide-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 28px 0 8px; padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.guide-cta .btn { text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+.guide-list { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 12px; }
+.guide-card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; text-decoration: none; color: var(--text); transition: border-color .15s; }
+.guide-card:hover { border-color: var(--accent); }
+.guide-card strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+.guide-card span { display: block; color: var(--muted); font-size: 0.93rem; }
+.guide-card .gc-more { color: var(--accent-strong); margin-top: 8px; font-weight: 600; }
+.guide-links { padding-left: 1.2em; }
+.guide-links li { margin-bottom: 6px; }

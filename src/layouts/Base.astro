@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { SITE } from '../config';
 import { ui, href, type Lang } from '../i18n/ui';
 import { TOOLS } from '../i18n/tools';
+import { guidesUi } from '../i18n/guides';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
 
@@ -122,6 +123,7 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
         <a class="logo" href={href(lang)}><Logo id="lg-f" size={28} /></a>
         <p class="muted small">{s.footerNote}</p>
         <nav class="footer-links" aria-label="pdf1mb">
+          <a href={href(lang, 'guides')}>{guidesUi[lang].nav}</a>
           <a href={href(lang, 'about')}>{s.navAbout}</a>
           <a href={href(lang, 'contact')}>{s.navContact}</a>
           <a href={href(lang, 'privacy')}>{s.privacy}</a>

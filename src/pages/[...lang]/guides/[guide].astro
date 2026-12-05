@@ -1,0 +1,78 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import Icon from '../../../components/Icon.astro';
+import { GUIDES, guideBySlug, guidesUi, fmtDate } from '../../../i18n/guides';
+import { toolBySlug } from '../../../i18n/tools';
+import { ui, href, type Lang } from '../../../i18n/ui';
+import { SITE } from '../../../config';
+
+export function getStaticPaths() {
+  return GUIDES.flatMap((g) => [
+    { params: { lang: undefined, guide: g.slug } },
+    { params: { lang: 'id', guide: g.slug } },
+  ]);
+}
+const lang: Lang = Astro.params.lang === 'id' ? 'id' : 'en';
+const guide = guideBySlug(Astro.params.guide!);
+const x = guide.text[lang];
+const g = guidesUi[lang];
+const s = ui[lang];
+const tool = toolBySlug(guide.tool);
+const url = SITE.url + href(lang, 'guides/' + guide.slug);
+const others = GUIDES.filter((o) => o.slug !== guide.slug);
+
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: x.h1.replace(/\*/g, ''),
+    description: x.description,
+    inLanguage: lang,
+    datePublished: guide.published,
+    dateModified: guide.updated,
+    mainEntityOfPage: url,
+    image: SITE.url + '/og.jpg',
+    author: { '@type': 'Organization', name: 'pdf1mb', url: SITE.url + href(lang) },
+    publisher: { '@type': 'Organization', name: 'pdf1mb', url: SITE.url + href(lang) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'pdf1mb', item: SITE.url + href(lang) },
+      { '@type': 'ListItem', position: 2, name: g.nav, item: SITE.url + href(lang, 'guides') },
+      { '@type': 'ListItem', position: 3, name: x.h1.replace(/\*/g, ''), item: url },
+    ],
+  },
+];
+---
+<Base lang={lang} slug={'guides/' + guide.slug} title={x.title} description={x.description} jsonld={jsonld}>
+  <div class="wrap narrow guide-page">
+    <nav class="crumbs small" aria-label="Breadcrumb">
+      <a href={href(lang)}>pdf1mb</a> / <a href={href(lang, 'guides')}>{g.nav}</a>
+    </nav>
+    <article class="content guide">
+      <h1 set:html={x.h1.replace(/\*(.+?)\*/g, '<em>$1</em>')} />
+      <p class="muted small">{g.updated}: <time datetime={guide.updated}>{fmtDate(lang, guide.updated)}</time></p>
+      <Fragment set:html={x.html} />
+      <p class="guide-cta">
+        <a class="btn" href={href(lang, tool.slug)}><Icon name={tool.icon} size={18} /> {x.cta}</a>
+        <span class="muted small"><Icon name="lock" size={14} /> {s.privacyBadge}</span>
+      </p>
+    </article>
+
+    <h2>{g.more}</h2>
+    <ul class="guide-list">
+      {others.map((o) => (
+        <li>
+          <a class="guide-card" href={href(lang, 'guides/' + o.slug)}>
+            <strong>{o.text[lang].h1.replace(/\*/g, '')}</strong>
+            <span>{o.text[lang].description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <AdSlot lang={lang} position="bottom" />
+  </div>
+</Base>
