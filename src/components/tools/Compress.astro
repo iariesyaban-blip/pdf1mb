@@ -124,6 +124,8 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       setMeta(it, `${fmtBytes(it.file.size)} · ${esc(t.processing)}`);
       try {
         const orig = it.file.size;
+        const head = new Uint8Array(await it.file.slice(0, 1024).arrayBuffer());
+        if (!String.fromCharCode(...head).includes('%PDF')) throw new Error(t.notPdf);
         let out: Blob;
         let note = '';
         let cls = 'ok';

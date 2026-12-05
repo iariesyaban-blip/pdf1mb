@@ -89,7 +89,7 @@ interface Candidate {
 function colorComponents(doc: PDFDocument, cs: unknown): number | null {
   if (cs instanceof PDFName) {
     const n = cs.decodeText();
-    return n === 'DeviceRGB' || n === 'CalRGB' ? 3 : n === 'DeviceGray' || n === 'CalGray' ? 1 : null;
+    return n === 'DeviceRGB' ? 3 : n === 'DeviceGray' ? 1 : null;
   }
   if (cs instanceof PDFArray && cs.size() >= 2) {
     const kind = cs.lookup(0);
@@ -100,21 +100,44 @@ function colorComponents(doc: PDFDocument, cs: unknown): number | null {
       const n = nObj instanceof PDFNumber ? nObj.asNumber() : null;
       return n === 1 || n === 3 ? n : null;
     }
-    if (kind instanceof PDFName && (kind.decodeText() === 'CalRGB' || kind.decodeText() === 'CalGray')) {
-      return kind.decodeText() === 'CalRGB' ? 3 : 1;
-    }
+    // CalRGB/CalGray carry their own gamma: re-encoding them as plain RGB
+    // visibly changes the brightness, so they are left alone.
   }
   return null;
 }
 
+/**
+ * Images used as a transparency mask (/SMask) or stencil mask (/Mask) of
+ * another image. These must stay single-channel (DeviceGray): a canvas JPEG is
+ * always RGB, and an RGB soft mask makes Acrobat show "An error exists on this
+ * page". So they are never re-encoded.
+ */
+function maskRefs(doc: PDFDocument): Set<string> {
+  const refs = new Set<string>();
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFStream)) continue;
+    for (const key of ['SMask', 'Mask']) {
+      const v = obj.dict.get(N(key));
+      if (v instanceof PDFRef) refs.add(v.toString());
+    }
+  }
+  return refs;
+}
+
 function findImages(doc: PDFDocument): Candidate[] {
   const out: Candidate[] = [];
+  const masks = maskRefs(doc);
   for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
     if (!(obj instanceof PDFRawStream)) continue;
     const d = obj.dict;
     if (d.lookup(N('Subtype')) !== N('Image')) continue;
+    if (masks.has(ref.toString())) continue;
     const size = obj.contents.length;
     if (size < 12_000) continue; // tiny images are not worth it
+    // A soft mask with /Matte must keep the exact size of its image, so an
+    // image that has one cannot be downscaled.
+    const sm = d.lookup(N('SMask'));
+    if (sm instanceof PDFStream && sm.dict.has(N('Matte'))) continue;
     const im = d.lookup(N('ImageMask'));
     if (im instanceof PDFBool && im.asBoolean()) continue;
     if (d.has(N('Decode'))) continue;
@@ -138,9 +161,19 @@ function findImages(doc: PDFDocument): Candidate[] {
       out.push({
         ref, dict: d, origSize: size, width: w, height: h,
         decode: async () => {
+          // PDF ignores EXIF rotation, so the browser must too. If it rotated
+          // anyway (older browsers), the size no longer matches: skip the image.
           const blob = new Blob([data], { type: 'image/jpeg' });
-          if (typeof createImageBitmap === 'function') return createImageBitmap(blob);
-          return loadImg(blob);
+          const img: ImageBitmap | HTMLImageElement = typeof createImageBitmap === 'function'
+            ? await createImageBitmap(blob, { imageOrientation: 'none' } as ImageBitmapOptions)
+            : await loadImg(blob);
+          const iw = 'naturalWidth' in img ? img.naturalWidth : img.width;
+          const ih = 'naturalHeight' in img ? img.naturalHeight : img.height;
+          if (iw !== w || ih !== h) {
+            if ('close' in img) img.close();
+            throw new Error('image size mismatch');
+          }
+          return img;
         },
       });
     } else if (fname === 'FlateDecode') {

@@ -17,7 +17,10 @@ export async function openPdf(data: ArrayBuffer | Uint8Array) {
   const pdfjs = await getPdfjs();
   // pdf.js takes ownership of (detaches) the buffer, so give it a copy.
   const copy = data instanceof Uint8Array ? data.slice() : new Uint8Array(data.slice(0));
-  return pdfjs.getDocument({ data: copy, isEvalSupported: false }).promise;
+  // isImageDecoderSupported: false makes pdf.js decode JPEGs itself. The
+  // browser's ImageDecoder applies EXIF rotation, which PDF viewers ignore,
+  // so phone-camera JPEGs inside a PDF came out rotated and stretched.
+  return pdfjs.getDocument({ data: copy, isEvalSupported: false, isImageDecoderSupported: false }).promise;
 }
 
 /** Render one page onto a new canvas with a white background. */
