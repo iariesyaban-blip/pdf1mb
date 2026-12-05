@@ -5,3 +5,6 @@
 /id/kompres-pdf  /id/compress-pdf/  301
 /id/gabung-pdf   /id/merge-pdf/     301
 /id/pisah-pdf    /id/split-pdf/     301
+# Guide renamed 2026-12-05
+/guides/compress-pdf-for-cpns/     /guides/compress-pdf-to-200kb/     301
+/id/guides/compress-pdf-for-cpns/  /id/guides/compress-pdf-to-200kb/  301

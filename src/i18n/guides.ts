@@ -25,9 +25,9 @@ export interface Guide {
 const a = (lang: Lang, slug: string, label: string) => `<a href="${href(lang, slug)}">${label}</a>`;
 
 export const GUIDES: Guide[] = [
-  // ------------------------------------------------------------------ CPNS
+  // ------------------------------------------------------------------ CPNS (ID) / strict size limits (EN)
   {
-    slug: 'compress-pdf-for-cpns',
+    slug: 'compress-pdf-to-200kb',
     published: '2026-12-05',
     updated: '2026-12-05',
     tool: 'compress-pdf',
@@ -87,57 +87,57 @@ export const GUIDES: Guide[] = [
 <p>Kebanyakan situs kompres PDF mengunggah file ke server mereka. Untuk KTP, ijazah dan dokumen kependudukan, itu berisiko. pdf1mb memproses semuanya di dalam browser HP kamu, jadi dokumen tidak pernah keluar dari perangkatmu.</p>`,
       },
       en: {
-        title: 'How to Compress a PDF for Government Job Portals (200KB–800KB) | pdf1mb',
+        title: 'How to Compress a PDF to 200KB or 500KB for Online Forms | pdf1mb',
         description:
-          'Shrink scanned diplomas, transcripts and IDs to 200KB, 500KB or 800KB for strict upload portals like Indonesia’s CPNS. Free, on your phone, no upload.',
-        h1: 'Compress a PDF for *government job portals*',
+          'Shrink scanned documents to 200KB, 500KB or any limit for visa, university, government and job application forms. Free, works on your phone, no upload.',
+        h1: 'Compress a PDF to *200KB or 500KB* for online forms',
         cta: 'Open Compress PDF',
         html: `
-<p>Government recruitment portals are famous for strict upload limits. Indonesia’s civil service registration (CPNS, on the SSCASN portal) is a good example: a phone scan of a diploma is often 3 to 5MB, but the field only accepts a few hundred kilobytes. This guide shows how to shrink a PDF to an exact limit right on your phone, without installing an app and without sending your personal documents to someone else’s server.</p>
+<p>Visa applications, university admissions, government service portals and job sites often accept only very small files, sometimes 200KB or 500KB per document. A phone scan of a passport page or a certificate is usually 2 to 5MB. This guide shows how to shrink a PDF to an exact limit right on your phone or computer, without installing an app and without sending personal documents to someone else’s server.</p>
 
-<h2>Typical size limits</h2>
-<p>Each agency sets its own rules, so always read the official announcement for the position you apply for. As an example, many agencies in the 2024 CPNS selection used limits like these:</p>
+<h2>Which target to choose</h2>
+<p>Always use the limit written next to the upload box or in the official instructions. Then pick the nearest size on the slider that is <strong>at or just under</strong> that limit:</p>
 <div class="table-wrap"><table>
-<thead><tr><th>Document</th><th>Format</th><th>Maximum size</th></tr></thead>
+<thead><tr><th>Limit on the form</th><th>Choose on the slider</th></tr></thead>
 <tbody>
-<tr><td>ID card (e-KTP)</td><td>JPG</td><td>200 KB</td></tr>
-<tr><td>Passport-style photo</td><td>JPG</td><td>200 KB</td></tr>
-<tr><td>Selfie</td><td>JPG</td><td>200 KB</td></tr>
-<tr><td>Diploma</td><td>PDF</td><td>800 KB</td></tr>
-<tr><td>Academic transcript</td><td>PDF</td><td>500 KB</td></tr>
-<tr><td>Application or statement letter</td><td>PDF</td><td>300 KB</td></tr>
-<tr><td>Other supporting documents</td><td>PDF</td><td>800 KB</td></tr>
+<tr><td>100 KB</td><td>100 KB</td></tr>
+<tr><td>200 KB</td><td>200 KB</td></tr>
+<tr><td>300 KB</td><td>300 KB</td></tr>
+<tr><td>500 KB</td><td>500 KB</td></tr>
+<tr><td>800 KB</td><td>750 KB</td></tr>
+<tr><td>1 MB</td><td>1 MB</td></tr>
+<tr><td>2 MB</td><td>2 MB</td></tr>
 </tbody>
 </table></div>
-<p>Check the format as well as the size. Photos and ID cards usually have to be JPG, while diplomas and transcripts must be PDF. A file in the wrong format is rejected even when its size is fine.</p>
+<p>Check the format as well as the size. Many forms want photos as JPG and documents as PDF. A file in the wrong format is rejected even when its size is fine.</p>
 
 <h2>Step by step</h2>
 <ol>
-<li>Open ${a('en', 'compress-pdf', 'Compress PDF')} in Chrome or Safari on your phone.</li>
-<li>Tap the upload box and pick the scanned PDF. The file stays on your phone.</li>
-<li>Move the “Maximum file size” slider to the limit. For an 800KB limit choose <strong>750 KB</strong>, for 500KB choose <strong>500 KB</strong>, for 300KB choose <strong>300 KB</strong>. Staying a little under the limit is safer.</li>
+<li>Open ${a('en', 'compress-pdf', 'Compress PDF')} in your browser, on a phone or a computer.</li>
+<li>Tap the upload box and pick your PDF. The file stays on your device.</li>
+<li>Move the “Maximum file size” slider to the target from the table above.</li>
 <li>Tap “Compress PDF”, then “Download”.</li>
-<li>Open the result and zoom in on names, numbers and signatures to make sure everything is still readable.</li>
+<li>Open the result and zoom in on names, numbers, dates and signatures to make sure everything is still readable.</li>
 </ol>
 
 <h2>If the file is still too big</h2>
 <p>The default <strong>Automatic</strong> mode tries to keep the text selectable. If the target is not reached, open “Advanced settings” and choose <strong>Maximum (smallest file)</strong>. It turns every page into a compressed image and almost always fits into 200KB. For scanned documents you will barely see a difference.</p>
-<p>If the PDF contains pages you do not need, such as blank pages from the scanner, remove them first with ${a('en', 'delete-pdf-pages', 'Delete PDF Pages')}. Fewer pages means a sharper result at the same size.</p>
+<p>If the PDF contains pages you do not need, such as blank pages from the scanner or the back of a certificate, remove them first with ${a('en', 'delete-pdf-pages', 'Delete PDF Pages')}. Fewer pages means a sharper result at the same size.</p>
 
 <h2>Not too small, either</h2>
-<p>Some portals also reject files that are too small. CPNS applicants have reported uploads failing below roughly 100KB. If the result looks blurry or tiny, pick a larger target that is still under the limit.</p>
+<p>Some portals also reject files that are too small or too blurry to read, and an officer who cannot read your document may reject the application. If the result looks fuzzy, pick a larger target that is still under the limit.</p>
 
 <h2>Compress before you sign</h2>
-<p>If a document needs a digital signature or an electronic stamp (in Indonesia, e-Meterai), <strong>compress it first and sign it afterwards</strong>. Changing a signed PDF breaks the signature, and the document is no longer valid.</p>
+<p>If a document needs a digital signature, <strong>compress it first and sign it afterwards</strong>. Changing a signed PDF breaks the signature, and the document may no longer be accepted as valid.</p>
 
 <h2>Photos in JPG</h2>
-<p>Photos are usually required as JPG under 200KB. ${a('en', 'heic-to-jpg', 'HEIC to JPG')} converts iPhone photos to JPG and can cap each one at 200KB. It also accepts ordinary JPG and PNG files, so you can use it to shrink a photo that is already a JPG. If your ID card scan only exists as a PDF, convert it with ${a('en', 'pdf-to-jpg', 'PDF to JPG')}.</p>
+<p>Passport-style photos are often required as JPG under a size limit. ${a('en', 'heic-to-jpg', 'HEIC to JPG')} converts iPhone photos to JPG and can cap each one at 200KB. It also accepts ordinary JPG and PNG files, so you can use it to shrink a photo that is already a JPG. If a scan only exists as a PDF, convert it with ${a('en', 'pdf-to-jpg', 'PDF to JPG')}.</p>
 
 <h2>Keep file names short</h2>
-<p>Use short names without unusual symbols, such as <code>diploma_budi.pdf</code>. Very long names or special characters sometimes make uploads fail.</p>
+<p>Use short names without unusual symbols, such as <code>passport_jane_doe.pdf</code>. Very long names or special characters sometimes make uploads fail.</p>
 
 <h2>Why not use any compressor?</h2>
-<p>Most online compressors upload your file to their servers. For ID cards and certificates that is a real risk. pdf1mb does all the work inside your browser, so your documents never leave your device.</p>`,
+<p>Most online compressors upload your file to their servers. For passports, ID cards and certificates that is a real risk. pdf1mb does all the work inside your browser, so your documents never leave your device.</p>`,
       },
     },
   },
