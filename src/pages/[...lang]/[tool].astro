@@ -65,7 +65,7 @@ const guides = guidesForTool(tool.slug);
 
     <AdSlot lang={lang} position="top" />
 
-    <script type="application/json" id="t" set:html={JSON.stringify(s.t)} />
+    <script type="application/json" id="t" set:html={JSON.stringify(s.t).replace(/</g, '\\u003c')} />
     <section class="panel" id="tool">
       {tool.slug === 'compress-pdf' && <Compress lang={lang} />}
       {tool.slug === 'merge-pdf' && <Merge lang={lang} />}
