@@ -3,6 +3,7 @@ import type { Lang } from './ui';
 
 export interface InfoPage { title: string; description: string; h1: string; html: string }
 
+const privacyUpdated = { en: 'Last updated: 5 December 2026', id: 'Terakhir diperbarui: 5 Desember 2026' };
 const updated = { en: 'Last updated: 3 December 2026', id: 'Terakhir diperbarui: 3 Desember 2026' };
 const mail = `<a href="mailto:${SITE.contactEmail}">${SITE.contactEmail}</a>`;
 
@@ -70,15 +71,16 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
   privacy: {
     en: {
       title: 'Privacy Policy — pdf1mb',
-      description: 'How pdf1mb handles your data: files are processed in your browser and never uploaded. Information about cookies and Google AdSense.',
+      description: 'How pdf1mb handles your data: files are processed in your browser and never uploaded. Information about cookies, Google Analytics and Google AdSense.',
       h1: 'Privacy Policy',
       html: `
-<p class="muted">${updated.en}</p>
+<p class="muted">${privacyUpdated.en}</p>
 <p>This Privacy Policy explains what information pdf1mb.com (“pdf1mb”, “we”) collects and how it is used.</p>
 <h2>1. Your files</h2>
 <p>All PDF and image processing happens locally in your web browser. <strong>Your files are never uploaded to our servers or to any third party.</strong> We cannot see, store or access the documents you work with. When you close the page, the files are gone from the page’s memory.</p>
 <h2>2. Information collected automatically</h2>
 <p>Like most websites, our hosting provider (Cloudflare) may process technical information such as your IP address, browser type and the pages you request, for security and to deliver the site. We may use privacy-friendly, aggregated statistics to understand which tools are popular. We do not try to identify individual visitors.</p>
+<p>We use <strong>Google Analytics</strong> to count visits and see which pages and tools are used, so we can improve the site. Google Analytics uses cookies and collects data such as the pages you view, your approximate location (country/city), device and browser type. It never receives your files or their content. You can opt out with the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener" target="_blank">Google Analytics opt-out browser add-on</a>. Learn more in <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google’s Privacy Policy</a>.</p>
 <h2>3. Cookies and advertising (Google AdSense)</h2>
 <p>We use Google AdSense to show ads, which helps keep pdf1mb free. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this and other websites.</p>
 <ul>
@@ -100,15 +102,16 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
     },
     id: {
       title: 'Kebijakan Privasi — pdf1mb',
-      description: 'Cara pdf1mb menangani data kamu: file diproses di browser dan tidak pernah diunggah. Informasi tentang cookie dan Google AdSense.',
+      description: 'Cara pdf1mb menangani data kamu: file diproses di browser dan tidak pernah diunggah. Informasi tentang cookie, Google Analytics dan Google AdSense.',
       h1: 'Kebijakan Privasi',
       html: `
-<p class="muted">${updated.id}</p>
+<p class="muted">${privacyUpdated.id}</p>
 <p>Kebijakan Privasi ini menjelaskan informasi apa yang dikumpulkan oleh pdf1mb.com (“pdf1mb”, “kami”) dan bagaimana informasi tersebut digunakan.</p>
 <h2>1. File kamu</h2>
 <p>Semua pemrosesan PDF dan gambar berlangsung secara lokal di browser kamu. <strong>File kamu tidak pernah diunggah ke server kami maupun ke pihak ketiga.</strong> Kami tidak dapat melihat, menyimpan atau mengakses dokumen yang kamu olah. Saat halaman ditutup, file hilang dari memori halaman.</p>
 <h2>2. Informasi yang dikumpulkan secara otomatis</h2>
 <p>Seperti kebanyakan situs, penyedia hosting kami (Cloudflare) dapat memproses informasi teknis seperti alamat IP, jenis browser dan halaman yang diakses, untuk keamanan dan untuk menayangkan situs. Kami dapat menggunakan statistik agregat yang ramah privasi untuk mengetahui alat mana yang paling sering dipakai. Kami tidak berusaha mengidentifikasi pengunjung secara pribadi.</p>
+<p>Kami menggunakan <strong>Google Analytics</strong> untuk menghitung kunjungan dan melihat halaman serta alat mana yang dipakai, agar situs bisa terus diperbaiki. Google Analytics menggunakan cookie dan mengumpulkan data seperti halaman yang kamu buka, perkiraan lokasi (negara/kota), serta jenis perangkat dan browser. Google Analytics tidak pernah menerima file kamu maupun isinya. Kamu dapat menolaknya dengan <a href="https://tools.google.com/dlpage/gaoptout?hl=id" rel="noopener" target="_blank">add-on browser untuk menonaktifkan Google Analytics</a>. Pelajari lebih lanjut di <a href="https://policies.google.com/privacy?hl=id" rel="noopener" target="_blank">Kebijakan Privasi Google</a>.</p>
 <h2>3. Cookie dan iklan (Google AdSense)</h2>
 <p>Kami menggunakan Google AdSense untuk menampilkan iklan, yang membantu pdf1mb tetap gratis. Vendor pihak ketiga, termasuk Google, menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan kamu sebelumnya ke situs ini dan situs lain.</p>
 <ul>
