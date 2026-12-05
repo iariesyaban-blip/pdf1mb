@@ -32,6 +32,7 @@ const t = ui[Astro.props.lang].t;
 <script>
   import { $, T, esc, baseName, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
   import { singlePdfTool } from '../../lib/single-pdf';
+  import { appendPages, pruneUnreachable } from '../../lib/pagecopy';
 
   const t = T();
   const selected = new Set<number>();
@@ -98,8 +99,11 @@ const t = ui[Astro.props.lang].t;
       const outs: { name: string; blob: Blob }[] = [];
       for (const g of groups) {
         const doc = await PDFDocument.create();
-        (await doc.copyPages(cur.lib, g)).forEach((p) => doc.addPage(p));
-        const label = g.length === 1 ? `${g[0] + 1}` : `${g[0] + 1}-${g[g.length - 1] + 1}`;
+        await appendPages(doc, cur.lib, g);
+        pruneUnreachable(doc);
+        // Zero-pad so the files sort in page order (page-02 before page-10).
+        const pad = (n: number) => String(n).padStart(String(cur.count).length, '0');
+        const label = g.length === 1 ? pad(g[0] + 1) : `${pad(g[0] + 1)}-${pad(g[g.length - 1] + 1)}`;
         const name = m === 'select' ? `${base}-pages.pdf` : `${base}-${m === 'all' ? 'page-' : ''}${label}.pdf`;
         outs.push({ name, blob: pdfBlob(await doc.save({ useObjectStreams: true })) });
       }
