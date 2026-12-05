@@ -20,7 +20,7 @@ const pages = files
   .map((f) => f.replace(/index\.html$/, ''))
   .filter((p) => !p.startsWith('/404'));
 const enPages = pages.filter((p) => !p.startsWith('/id/')).sort();
-const priority = (p) => (p === '/' || p === '/id/' ? '1.0' : /about|contact|privacy|terms/.test(p) ? '0.3' : '0.8');
+const priority = (p) => (p === '/' || p === '/id/' ? '1.0' : /about|contact|privacy|terms/.test(p) ? '0.3' : /\/guides\//.test(p) ? '0.7' : '0.8');
 const today = new Date().toISOString().slice(0, 10);
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
 for (const en of enPages) {

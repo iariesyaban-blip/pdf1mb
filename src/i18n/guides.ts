@@ -1,0 +1,543 @@
+// Guides / articles. Each guide exists in English (/guides/<slug>/) and
+// Indonesian (/id/guides/<slug>/). The same slug is used for both languages so
+// the sitemap and hreflang links pair them up.
+//
+// h1: wrap the highlighted words in *stars* (shown in blue), like the tool pages.
+// html: the article body. Use tool(lang, 'compress-pdf') to link to a tool.
+import { href, type Lang } from './ui';
+
+export interface GuideText {
+  title: string; // <title>
+  description: string; // meta description, also shown on the guide list
+  h1: string;
+  html: string;
+  cta: string; // text of the button that opens the main tool
+}
+export interface Guide {
+  slug: string;
+  published: string; // YYYY-MM-DD
+  updated: string; // YYYY-MM-DD
+  tool: string; // main tool slug (the big button)
+  related: string[]; // other tool slugs this guide mentions; the guide is listed on those tool pages too
+  text: Record<Lang, GuideText>;
+}
+
+const a = (lang: Lang, slug: string, label: string) => `<a href="${href(lang, slug)}">${label}</a>`;
+
+export const GUIDES: Guide[] = [
+  // ------------------------------------------------------------------ CPNS
+  {
+    slug: 'compress-pdf-for-cpns',
+    published: '2026-12-05',
+    updated: '2026-12-05',
+    tool: 'compress-pdf',
+    related: ['heic-to-jpg', 'pdf-to-jpg', 'delete-pdf-pages'],
+    text: {
+      id: {
+        title: 'Cara Kompres PDF untuk Daftar CPNS (200KB–800KB) Lewat HP | pdf1mb',
+        description:
+          'Panduan mengecilkan scan ijazah, transkrip dan dokumen CPNS ke 200KB, 500KB atau 800KB langsung dari HP. Gratis, tanpa aplikasi, file tidak diunggah.',
+        h1: 'Cara kompres PDF untuk *daftar CPNS*',
+        cta: 'Buka Kompres PDF',
+        html: `
+<p>Saat daftar CPNS di SSCASN, banyak pelamar tertahan bukan karena syaratnya kurang, tapi karena file-nya kebesaran. Hasil scan ijazah dari HP bisa 3 sampai 5MB, padahal batasnya hanya ratusan KB. Panduan ini menunjukkan cara mengecilkan PDF sampai pas dengan batas, langsung dari HP, tanpa memasang aplikasi dan tanpa mengirim dokumen pribadimu ke server orang lain.</p>
+
+<h2>Batas ukuran yang sering dipakai</h2>
+<p>Setiap instansi menetapkan aturannya sendiri, jadi selalu baca pengumuman resmi instansi yang kamu lamar. Sebagai gambaran, pada seleksi CPNS 2024 banyak instansi memakai batas seperti ini:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Dokumen</th><th>Format</th><th>Ukuran maksimal</th></tr></thead>
+<tbody>
+<tr><td>KTP elektronik</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Pas foto latar merah</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Swafoto</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Ijazah asli</td><td>PDF</td><td>800 KB</td></tr>
+<tr><td>Transkrip nilai</td><td>PDF</td><td>500 KB</td></tr>
+<tr><td>Surat lamaran / pernyataan</td><td>PDF</td><td>300 KB</td></tr>
+<tr><td>Dokumen pendukung lain</td><td>PDF</td><td>800 KB</td></tr>
+</tbody>
+</table></div>
+<p>Perhatikan juga formatnya. KTP dan pas foto biasanya harus JPG, sedangkan ijazah dan transkrip harus PDF. File yang diunggah ke kolom dengan format yang salah akan ditolak, walaupun ukurannya sudah pas.</p>
+
+<h2>Langkah mengompres PDF</h2>
+<ol>
+<li>Buka ${a('id', 'compress-pdf', 'Kompres PDF')} di Chrome atau Safari di HP kamu.</li>
+<li>Ketuk kotak unggah dan pilih PDF scan ijazah atau transkrip. File tetap di HP, tidak dikirim ke mana pun.</li>
+<li>Geser penggeser “Ukuran file maksimal” ke batas yang diminta. Untuk batas 800KB pilih <strong>750 KB</strong>, untuk 500KB pilih <strong>500 KB</strong>, untuk 300KB pilih <strong>300 KB</strong>. Sedikit di bawah batas lebih aman.</li>
+<li>Ketuk “Kompres PDF”, lalu “Unduh”.</li>
+<li>Buka hasilnya dan perbesar bagian nomor ijazah, nama dan tanda tangan. Pastikan semuanya masih terbaca jelas.</li>
+</ol>
+
+<h2>Kalau hasilnya masih kebesaran</h2>
+<p>Mode bawaan, <strong>Otomatis</strong>, berusaha menjaga teks tetap bisa disalin. Kalau target belum tercapai, buka “Pengaturan lanjutan” dan pilih <strong>Maksimal (paling kecil)</strong>. Mode ini mengubah tiap halaman menjadi gambar yang dikompres, sehingga hampir selalu bisa masuk ke 200KB. Untuk dokumen hasil scan, bedanya nyaris tidak terlihat.</p>
+<p>Kalau PDF berisi halaman yang tidak diminta, misalnya halaman kosong dari scanner atau bagian belakang ijazah yang tidak perlu, buang dulu dengan ${a('id', 'delete-pdf-pages', 'Hapus Halaman PDF')}. Makin sedikit halaman, makin tajam hasilnya pada ukuran yang sama.</p>
+
+<h2>Jangan terlalu kecil juga</h2>
+<p>Banyak pelamar melaporkan SSCASN menolak file yang terlalu kecil, sekitar di bawah 100KB. Kalau hasil kompres terlalu buram atau terlalu kecil, pilih target yang lebih besar, misalnya 300KB atau 500KB, selama masih di bawah batas instansi.</p>
+
+<h2>Hati-hati dengan e-Meterai</h2>
+<p>Kalau dokumenmu harus diberi e-Meterai, <strong>kompres dulu, baru bubuhkan e-Meterai</strong>. Mengompres PDF yang sudah ber-e-Meterai bisa merusak tanda tangan digitalnya, sehingga dokumen dianggap tidak sah. Setelah e-Meterai dibubuhkan, jangan ubah file itu lagi.</p>
+
+<h2>Pas foto, swafoto dan KTP dalam JPG</h2>
+<p>Foto biasanya diminta dalam JPG maksimal 200KB. Alat ${a('id', 'heic-to-jpg', 'HEIC ke JPG')} bisa mengubah foto iPhone (HEIC) menjadi JPG sekaligus membatasi ukurannya ke 200KB. Alat ini juga menerima JPG dan PNG biasa, jadi bisa dipakai untuk mengecilkan foto yang sudah JPG. Kalau scan KTP kamu hanya ada dalam bentuk PDF, ubah dulu dengan ${a('id', 'pdf-to-jpg', 'PDF ke JPG')}.</p>
+
+<h2>Tips nama file</h2>
+<p>Pakai nama yang pendek dan jelas, tanpa simbol aneh, misalnya <code>ijazah_budi.pdf</code> atau <code>transkrip_budi.pdf</code>. Nama file yang terlalu panjang atau penuh simbol kadang membuat unggahan gagal.</p>
+
+<h2>Kenapa tidak pakai situs kompres biasa?</h2>
+<p>Kebanyakan situs kompres PDF mengunggah file ke server mereka. Untuk KTP, ijazah dan dokumen kependudukan, itu berisiko. pdf1mb memproses semuanya di dalam browser HP kamu, jadi dokumen tidak pernah keluar dari perangkatmu.</p>`,
+      },
+      en: {
+        title: 'How to Compress a PDF for Government Job Portals (200KB–800KB) | pdf1mb',
+        description:
+          'Shrink scanned diplomas, transcripts and IDs to 200KB, 500KB or 800KB for strict upload portals like Indonesia’s CPNS. Free, on your phone, no upload.',
+        h1: 'Compress a PDF for *government job portals*',
+        cta: 'Open Compress PDF',
+        html: `
+<p>Government recruitment portals are famous for strict upload limits. Indonesia’s civil service registration (CPNS, on the SSCASN portal) is a good example: a phone scan of a diploma is often 3 to 5MB, but the field only accepts a few hundred kilobytes. This guide shows how to shrink a PDF to an exact limit right on your phone, without installing an app and without sending your personal documents to someone else’s server.</p>
+
+<h2>Typical size limits</h2>
+<p>Each agency sets its own rules, so always read the official announcement for the position you apply for. As an example, many agencies in the 2024 CPNS selection used limits like these:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Document</th><th>Format</th><th>Maximum size</th></tr></thead>
+<tbody>
+<tr><td>ID card (e-KTP)</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Passport-style photo</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Selfie</td><td>JPG</td><td>200 KB</td></tr>
+<tr><td>Diploma</td><td>PDF</td><td>800 KB</td></tr>
+<tr><td>Academic transcript</td><td>PDF</td><td>500 KB</td></tr>
+<tr><td>Application or statement letter</td><td>PDF</td><td>300 KB</td></tr>
+<tr><td>Other supporting documents</td><td>PDF</td><td>800 KB</td></tr>
+</tbody>
+</table></div>
+<p>Check the format as well as the size. Photos and ID cards usually have to be JPG, while diplomas and transcripts must be PDF. A file in the wrong format is rejected even when its size is fine.</p>
+
+<h2>Step by step</h2>
+<ol>
+<li>Open ${a('en', 'compress-pdf', 'Compress PDF')} in Chrome or Safari on your phone.</li>
+<li>Tap the upload box and pick the scanned PDF. The file stays on your phone.</li>
+<li>Move the “Maximum file size” slider to the limit. For an 800KB limit choose <strong>750 KB</strong>, for 500KB choose <strong>500 KB</strong>, for 300KB choose <strong>300 KB</strong>. Staying a little under the limit is safer.</li>
+<li>Tap “Compress PDF”, then “Download”.</li>
+<li>Open the result and zoom in on names, numbers and signatures to make sure everything is still readable.</li>
+</ol>
+
+<h2>If the file is still too big</h2>
+<p>The default <strong>Automatic</strong> mode tries to keep the text selectable. If the target is not reached, open “Advanced settings” and choose <strong>Maximum (smallest file)</strong>. It turns every page into a compressed image and almost always fits into 200KB. For scanned documents you will barely see a difference.</p>
+<p>If the PDF contains pages you do not need, such as blank pages from the scanner, remove them first with ${a('en', 'delete-pdf-pages', 'Delete PDF Pages')}. Fewer pages means a sharper result at the same size.</p>
+
+<h2>Not too small, either</h2>
+<p>Some portals also reject files that are too small. CPNS applicants have reported uploads failing below roughly 100KB. If the result looks blurry or tiny, pick a larger target that is still under the limit.</p>
+
+<h2>Compress before you sign</h2>
+<p>If a document needs a digital signature or an electronic stamp (in Indonesia, e-Meterai), <strong>compress it first and sign it afterwards</strong>. Changing a signed PDF breaks the signature, and the document is no longer valid.</p>
+
+<h2>Photos in JPG</h2>
+<p>Photos are usually required as JPG under 200KB. ${a('en', 'heic-to-jpg', 'HEIC to JPG')} converts iPhone photos to JPG and can cap each one at 200KB. It also accepts ordinary JPG and PNG files, so you can use it to shrink a photo that is already a JPG. If your ID card scan only exists as a PDF, convert it with ${a('en', 'pdf-to-jpg', 'PDF to JPG')}.</p>
+
+<h2>Keep file names short</h2>
+<p>Use short names without unusual symbols, such as <code>diploma_budi.pdf</code>. Very long names or special characters sometimes make uploads fail.</p>
+
+<h2>Why not use any compressor?</h2>
+<p>Most online compressors upload your file to their servers. For ID cards and certificates that is a real risk. pdf1mb does all the work inside your browser, so your documents never leave your device.</p>`,
+      },
+    },
+  },
+
+  // ------------------------------------------------------------------ 1MB job application
+  {
+    slug: 'compress-pdf-to-1mb-job-application',
+    published: '2026-12-05',
+    updated: '2026-12-05',
+    tool: 'compress-pdf',
+    related: ['merge-pdf'],
+    text: {
+      id: {
+        title: 'Cara Kompres PDF ke 1MB untuk Lamaran Kerja dan Beasiswa | pdf1mb',
+        description:
+          'Kecilkan CV, portofolio dan berkas lamaran ke 1MB tanpa membuat tulisan pecah. Tips agar CV tetap terbaca sistem ATS, plus cara menggabungkan berkas.',
+        h1: 'Kompres PDF ke 1MB untuk *lamaran kerja*',
+        cta: 'Buka Kompres PDF',
+        html: `
+<p>Situs lowongan kerja, formulir rekrutmen perusahaan dan portal beasiswa seperti LPDP sering membatasi ukuran file, biasanya 1MB atau 2MB per dokumen. Masalahnya, CV yang dibuat di Canva atau portofolio berisi banyak foto bisa berukuran 5MB lebih. Berikut cara mengecilkannya tanpa membuat CV kamu terlihat buram.</p>
+
+<h2>Cara cepat: kompres ke 1MB</h2>
+<ol>
+<li>Buka ${a('id', 'compress-pdf', 'Kompres PDF')}.</li>
+<li>Pilih file CV atau portofolio. Bisa beberapa file sekaligus.</li>
+<li>Penggeser “Ukuran file maksimal” sudah berada di <strong>1 MB</strong>. Kalau portal meminta batas lain, geser ke angka itu.</li>
+<li>Ketuk “Kompres PDF”. Kalau memilih beberapa file, kamu bisa mengunduh semuanya sekaligus dalam ZIP.</li>
+</ol>
+
+<h2>Jaga agar CV tetap bisa dibaca sistem ATS</h2>
+<p>Banyak perusahaan menyaring lamaran dengan sistem ATS (Applicant Tracking System) yang membaca teks di dalam PDF. Kalau CV kamu berubah menjadi gambar, sistem ini tidak bisa membaca nama, pengalaman dan keahlianmu.</p>
+<ul>
+<li>Untuk CV, biarkan mode <strong>Otomatis</strong> atau pilih <strong>Ringan (teks tetap)</strong> di “Pengaturan lanjutan”. Keduanya mengecilkan foto di dalam PDF dan membiarkan teks tetap teks.</li>
+<li>Pakai mode <strong>Maksimal</strong> hanya untuk dokumen hasil scan, seperti ijazah atau sertifikat, yang memang sudah berupa gambar.</li>
+<li>Cara cek: buka PDF hasil kompres lalu coba blok atau salin satu kalimat. Kalau bisa disalin, teksnya masih terbaca oleh ATS.</li>
+</ul>
+
+<h2>Kenapa CV dari Canva sering besar?</h2>
+<p>Foto profil, ikon dan latar belakang bergambar disimpan dalam resolusi tinggi. Saat mengunduh dari Canva, pilih format PDF Standar, bukan PDF Cetak, karena PDF Cetak memang dibuat untuk percetakan dan ukurannya jauh lebih besar. Setelah itu baru kompres di pdf1mb kalau masih di atas batas.</p>
+
+<h2>Gabungkan berkas jadi satu file</h2>
+<p>Ada lowongan yang hanya menyediakan satu kolom unggah untuk CV, ijazah, transkrip dan sertifikat. Gabungkan dulu semuanya dengan ${a('id', 'merge-pdf', 'Gabungkan PDF')}, lalu kompres hasil gabungannya ke 1MB atau 2MB. Urutan yang rapi biasanya: surat lamaran, CV, ijazah, transkrip, lalu sertifikat pendukung.</p>
+
+<h2>Untuk beasiswa seperti LPDP</h2>
+<p>Batas ukuran file beasiswa bisa berbeda untuk setiap kolom, dan pusat bantuan LPDP menyarankan mengompres PDF agar sesuai batas di aplikasi pendaftaran. Cek angka yang tertulis di setiap kolom unggah, lalu pilih target yang sedikit di bawahnya. Esai dan surat rekomendasi sebaiknya tetap berupa teks, jadi pakai mode Otomatis atau Ringan.</p>
+
+<h2>Lampiran email</h2>
+<p>Kalau melamar lewat email, berkas kecil lebih sopan dan lebih cepat dibuka di HP perekrut. Usahakan total lampiran di bawah 2 sampai 3MB, dan beri nama file yang jelas seperti <code>CV_Budi_Santoso_Akuntan.pdf</code>.</p>`,
+      },
+      en: {
+        title: 'How to Compress a PDF to 1MB for Job and Scholarship Applications | pdf1mb',
+        description:
+          'Shrink your CV, portfolio and application documents to 1MB without blurry text. Keep your CV readable by ATS software, and combine files into one.',
+        h1: 'Compress a PDF to 1MB for *job applications*',
+        cta: 'Open Compress PDF',
+        html: `
+<p>Job boards, company application forms and scholarship portals often cap uploads at 1MB or 2MB per document. A CV designed in Canva, or a portfolio full of photos, can easily be 5MB or more. Here is how to make it fit without making your CV look blurry.</p>
+
+<h2>The quick way: compress to 1MB</h2>
+<ol>
+<li>Open ${a('en', 'compress-pdf', 'Compress PDF')}.</li>
+<li>Choose your CV or portfolio. You can pick several files at once.</li>
+<li>The “Maximum file size” slider already sits at <strong>1 MB</strong>. If the portal asks for something else, move it to that number.</li>
+<li>Tap “Compress PDF”. With several files you can download them all as one ZIP.</li>
+</ol>
+
+<h2>Keep your CV readable by ATS software</h2>
+<p>Many employers filter applications with an Applicant Tracking System (ATS) that reads the text inside your PDF. If your CV is turned into a picture, the system cannot read your name, experience or skills.</p>
+<ul>
+<li>For a CV, keep <strong>Automatic</strong> mode, or choose <strong>Light (keeps text)</strong> under “Advanced settings”. Both shrink the photos inside the PDF and leave the text as text.</li>
+<li>Use <strong>Maximum</strong> mode only for scanned documents, such as diplomas and certificates, that are already images.</li>
+<li>To check, open the compressed PDF and try to select or copy a sentence. If you can copy it, an ATS can read it too.</li>
+</ul>
+
+<h2>Why are Canva CVs so large?</h2>
+<p>Profile photos, icons and image backgrounds are stored at high resolution. When you download from Canva, choose PDF Standard rather than PDF Print. PDF Print is meant for printers and is much bigger. If the file is still over the limit, compress it here.</p>
+
+<h2>Combine everything into one file</h2>
+<p>Some job forms only have one upload field for your CV, diploma, transcript and certificates. Combine them with ${a('en', 'merge-pdf', 'Merge PDF')} first, then compress the merged file to 1MB or 2MB. A tidy order is: cover letter, CV, diploma, transcript, then supporting certificates.</p>
+
+<h2>Scholarship portals</h2>
+<p>Scholarship applications often have a different size limit for each field. Read the number shown next to each upload box and choose a target slightly below it. Essays and recommendation letters should stay as real text, so use Automatic or Light mode.</p>
+
+<h2>Email attachments</h2>
+<p>If you apply by email, small attachments open faster on a recruiter’s phone. Try to keep the total under 2 to 3MB, and use clear file names such as <code>CV_Jane_Doe_Accountant.pdf</code>.</p>`,
+      },
+    },
+  },
+
+  // ------------------------------------------------------------------ Merge
+  {
+    slug: 'how-to-merge-pdf-files',
+    published: '2026-12-05',
+    updated: '2026-12-05',
+    tool: 'merge-pdf',
+    related: ['jpg-to-pdf', 'compress-pdf', 'split-pdf'],
+    text: {
+      id: {
+        title: 'Cara Menggabungkan PDF Jadi Satu File di HP dan Laptop | pdf1mb',
+        description:
+          'Gabungkan KTP, KK, ijazah dan sertifikat jadi satu PDF dengan urutan yang rapi. Gratis, tanpa aplikasi, langsung di browser HP atau laptop.',
+        h1: 'Cara menggabungkan *PDF jadi satu*',
+        cta: 'Buka Gabungkan PDF',
+        html: `
+<p>Banyak formulir hanya menyediakan satu kolom unggah, padahal dokumen yang diminta ada beberapa: KTP, KK, ijazah, transkrip dan sertifikat. Solusinya, gabungkan semuanya menjadi satu PDF. Di pdf1mb ini bisa dilakukan dari HP maupun laptop, tanpa aplikasi dan tanpa mengunggah dokumen ke server.</p>
+
+<h2>Langkah menggabungkan PDF</h2>
+<ol>
+<li>Buka ${a('id', 'merge-pdf', 'Gabungkan PDF')}.</li>
+<li>Pilih semua file PDF yang ingin digabung. Kalau ada yang tertinggal, pilih lagi lewat kotak unggah. File baru akan ditambahkan ke daftar.</li>
+<li>Atur urutannya dengan tombol panah naik dan turun di setiap file. Urutan di daftar adalah urutan halaman di file akhir.</li>
+<li>Ketuk “Gabungkan PDF”, lalu unduh hasilnya.</li>
+</ol>
+
+<h2>Dokumen masih berupa foto?</h2>
+<p>Kalau KTP atau KK kamu berupa foto JPG, ubah dulu menjadi PDF dengan ${a('id', 'jpg-to-pdf', 'JPG ke PDF')}. Kamu bisa memilih ukuran halaman A4 dan margin agar hasilnya rapi saat dicetak. Setelah itu gabungkan bersama PDF lainnya.</p>
+
+<h2>Urutan yang rapi untuk berkas lamaran</h2>
+<p>Kalau instansi tidak menentukan urutan, susunan ini mudah diperiksa:</p>
+<ol>
+<li>Surat lamaran</li>
+<li>CV atau daftar riwayat hidup</li>
+<li>KTP dan KK</li>
+<li>Ijazah dan transkrip nilai</li>
+<li>Sertifikat, surat pengalaman kerja dan dokumen pendukung</li>
+</ol>
+
+<h2>Hasilnya terlalu besar?</h2>
+<p>Menggabungkan file berarti ukurannya ikut dijumlahkan. Kalau hasilnya melebihi batas, kompres dengan ${a('id', 'compress-pdf', 'Kompres PDF')} dan pilih target seperti 1MB atau 2MB. Lebih baik menggabung dulu baru mengompres, supaya kualitas semua halaman seimbang.</p>
+
+<h2>Butuh kebalikannya?</h2>
+<p>Kalau kamu punya satu PDF besar dan hanya perlu beberapa halaman, misalnya hanya halaman nilai dari rapor, pakai ${a('id', 'split-pdf', 'Pisahkan PDF')} untuk mengambil halaman yang diperlukan.</p>
+
+<h2>Tips</h2>
+<ul>
+<li>PDF yang dikunci kata sandi harus dibuka kuncinya dulu sebelum digabung.</li>
+<li>Kalau ada halaman yang miring atau terbalik, perbaiki dulu dengan ${a('id', 'rotate-pdf', 'Putar PDF')}.</li>
+<li>Semua proses terjadi di perangkatmu, jadi aman untuk dokumen kependudukan.</li>
+</ul>`,
+      },
+      en: {
+        title: 'How to Merge PDF Files into One on Phone or Computer | pdf1mb',
+        description:
+          'Combine your ID, diploma, transcript and certificates into one PDF in the right order. Free, no app, works in the browser on any phone or computer.',
+        h1: 'How to merge *PDF files into one*',
+        cta: 'Open Merge PDF',
+        html: `
+<p>Many online forms give you a single upload field, but ask for several documents: an ID, a diploma, a transcript and a few certificates. The answer is to combine them into one PDF. With pdf1mb you can do it on a phone or a computer, with no app and without uploading your documents to a server.</p>
+
+<h2>How to merge PDFs</h2>
+<ol>
+<li>Open ${a('en', 'merge-pdf', 'Merge PDF')}.</li>
+<li>Choose all the PDF files you want to combine. If you missed one, pick it from the upload box again and it is added to the list.</li>
+<li>Put them in order with the up and down arrows next to each file. The order of the list is the page order of the final file.</li>
+<li>Tap “Merge PDF” and download the result.</li>
+</ol>
+
+<h2>Some documents are photos?</h2>
+<p>If your ID card or another document is a JPG photo, turn it into a PDF first with ${a('en', 'jpg-to-pdf', 'JPG to PDF')}. You can choose an A4 page size and a margin so it prints neatly. Then merge it with the other PDFs.</p>
+
+<h2>A clear order for application documents</h2>
+<p>If the form does not say what order to use, this one is easy for a reviewer to follow:</p>
+<ol>
+<li>Cover letter</li>
+<li>CV or résumé</li>
+<li>ID documents</li>
+<li>Diploma and transcript</li>
+<li>Certificates, references and other supporting documents</li>
+</ol>
+
+<h2>Is the result too big?</h2>
+<p>Merging adds the file sizes together. If the result is over the limit, use ${a('en', 'compress-pdf', 'Compress PDF')} and choose a target such as 1MB or 2MB. Merge first and compress afterwards, so every page gets a fair share of the quality.</p>
+
+<h2>Need the opposite?</h2>
+<p>If you have one large PDF and only need a few pages, use ${a('en', 'split-pdf', 'Split PDF')} to take out just those pages.</p>
+
+<h2>Tips</h2>
+<ul>
+<li>Password-protected PDFs need to be unlocked before they can be merged.</li>
+<li>If a page is sideways or upside down, fix it first with ${a('en', 'rotate-pdf', 'Rotate PDF')}.</li>
+<li>Everything happens on your device, so it is safe for personal documents.</li>
+</ul>`,
+      },
+    },
+  },
+
+  // ------------------------------------------------------------------ HEIC
+  {
+    slug: 'convert-iphone-heic-photos-to-jpg',
+    published: '2026-12-05',
+    updated: '2026-12-05',
+    tool: 'heic-to-jpg',
+    related: ['heic-to-pdf'],
+    text: {
+      id: {
+        title: 'Foto iPhone Ditolak? Cara Ubah HEIC ke JPG Gratis | pdf1mb',
+        description:
+          'Kenapa foto iPhone (HEIC) ditolak situs pendaftaran, cara mengubahnya ke JPG sekaligus mengecilkan ke 200KB, dan cara agar iPhone langsung menyimpan JPG.',
+        h1: 'Foto iPhone ditolak? Ubah *HEIC ke JPG*',
+        cta: 'Buka HEIC ke JPG',
+        html: `
+<p>Kamu memotret KTP atau pas foto dengan iPhone, lalu situs pendaftaran menolak dengan pesan “format file tidak didukung”. Penyebabnya hampir selalu sama: foto iPhone disimpan dalam format <strong>HEIC</strong>, bukan JPG.</p>
+
+<h2>Apa itu HEIC?</h2>
+<p>HEIC (atau HEIF) adalah format foto yang dipakai iPhone sejak iOS 11. Ukurannya kira-kira setengah JPG dengan kualitas yang sama, jadi memori HP lebih hemat. Sayangnya, banyak situs pendaftaran, aplikasi Windows dan HP Android lama hanya menerima JPG atau PNG.</p>
+<p>Ciri-cirinya: nama file berakhiran <code>.heic</code> atau <code>.heif</code>, foto tidak bisa dibuka di laptop Windows, atau situs menolak foto padahal ukurannya kecil.</p>
+
+<h2>Cara mengubah HEIC ke JPG</h2>
+<ol>
+<li>Buka ${a('id', 'heic-to-jpg', 'HEIC ke JPG')}.</li>
+<li>Pilih satu atau beberapa foto HEIC.</li>
+<li>Pilih ukuran. “Kualitas terbaik” untuk menyimpan foto, atau <strong>200 KB</strong> untuk pas foto dan KTP di formulir pendaftaran.</li>
+<li>Ketuk “Ubah ke JPG”, lalu unduh tiap foto atau semuanya dalam ZIP.</li>
+</ol>
+<p>Saat pertama kali dipakai, browser selain Safari perlu beberapa detik untuk menyiapkan pengubah HEIC. Setelah itu tersimpan di browser dan tetap bisa dipakai offline.</p>
+
+<h2>Supaya iPhone langsung menyimpan JPG</h2>
+<p>Kalau sering mengunggah foto ke formulir, kamu bisa mengatur iPhone agar memotret dalam JPG:</p>
+<ol>
+<li>Buka <strong>Pengaturan</strong>.</li>
+<li>Pilih <strong>Kamera</strong>, lalu <strong>Format</strong>.</li>
+<li>Pilih <strong>Paling Kompatibel</strong>.</li>
+</ol>
+<p>Foto baru akan tersimpan sebagai JPG. Foto lama tetap HEIC, jadi ubah lewat pdf1mb. Ingat, JPG memakan memori sekitar dua kali lebih besar.</p>
+
+<h2>Butuh satu PDF, bukan JPG?</h2>
+<p>Untuk dokumen beberapa lembar yang difoto satu per satu, pakai ${a('id', 'heic-to-pdf', 'HEIC ke PDF')}. Semua foto langsung disusun menjadi satu PDF tanpa perlu diubah ke JPG dulu.</p>
+
+<h2>Kenapa tidak kirim lewat WhatsApp saja?</h2>
+<p>Mengirim foto ke diri sendiri lewat WhatsApp memang mengubahnya ke JPG, tapi WhatsApp juga menurunkan kualitas dan resolusinya tanpa bisa diatur, dan fotonya melewati server. Dengan pdf1mb kamu menentukan sendiri ukurannya, dan foto tidak pernah meninggalkan HP.</p>`,
+      },
+      en: {
+        title: 'iPhone Photo Rejected? How to Convert HEIC to JPG for Free | pdf1mb',
+        description:
+          'Why websites reject iPhone photos (HEIC), how to convert them to JPG and shrink them to 200KB, and how to make your iPhone save JPG by default.',
+        h1: 'iPhone photo rejected? Convert *HEIC to JPG*',
+        cta: 'Open HEIC to JPG',
+        html: `
+<p>You take a photo of your ID or a passport-style picture with an iPhone, and the upload form says “file type not supported”. The reason is almost always the same: iPhones save photos as <strong>HEIC</strong>, not JPG.</p>
+
+<h2>What is HEIC?</h2>
+<p>HEIC (or HEIF) is the photo format iPhones have used since iOS 11. It is about half the size of a JPG at the same quality, so it saves storage. Unfortunately many upload forms, Windows apps and older Android phones only accept JPG or PNG.</p>
+<p>Signs you have a HEIC photo: the file name ends in <code>.heic</code> or <code>.heif</code>, it will not open on a Windows laptop, or a website rejects it even though it is small.</p>
+
+<h2>How to convert HEIC to JPG</h2>
+<ol>
+<li>Open ${a('en', 'heic-to-jpg', 'HEIC to JPG')}.</li>
+<li>Choose one or more HEIC photos.</li>
+<li>Pick a size: “Best quality” to keep the photo, or <strong>200 KB</strong> for ID and profile photos on application forms.</li>
+<li>Tap “Convert to JPG” and download each photo, or all of them as a ZIP.</li>
+</ol>
+<p>The first time, browsers other than Safari need a few seconds to load the HEIC converter. After that it is saved in your browser and works offline too.</p>
+
+<h2>Make your iPhone save JPG</h2>
+<p>If you upload photos to forms often, you can tell the iPhone to shoot in JPG:</p>
+<ol>
+<li>Open <strong>Settings</strong>.</li>
+<li>Tap <strong>Camera</strong>, then <strong>Formats</strong>.</li>
+<li>Choose <strong>Most Compatible</strong>.</li>
+</ol>
+<p>New photos are then saved as JPG. Older photos stay HEIC, so convert them here. Keep in mind that JPG photos take roughly twice the storage.</p>
+
+<h2>Need one PDF instead?</h2>
+<p>For a multi-page document photographed page by page, use ${a('en', 'heic-to-pdf', 'HEIC to PDF')}. All the photos go straight into a single PDF, with no JPG step.</p>
+
+<h2>Why not just send it through a messaging app?</h2>
+<p>Sending a photo to yourself in a chat app does turn it into a JPG, but the app also lowers the quality and resolution without asking, and the photo passes through its servers. With pdf1mb you choose the size, and the photo never leaves your phone.</p>`,
+      },
+    },
+  },
+
+  // ------------------------------------------------------------------ Scan with phone
+  {
+    slug: 'scan-documents-to-pdf-with-phone',
+    published: '2026-12-05',
+    updated: '2026-12-05',
+    tool: 'jpg-to-pdf',
+    related: ['rotate-pdf', 'compress-pdf'],
+    text: {
+      id: {
+        title: 'Cara Scan Dokumen Pakai HP Jadi PDF yang Rapi dan Kecil | pdf1mb',
+        description:
+          'Tips memotret dokumen dengan HP agar terbaca jelas, mengubah foto jadi PDF, memutar halaman yang miring, dan mengecilkan ukurannya untuk diunggah.',
+        h1: 'Scan dokumen pakai HP jadi *PDF yang rapi*',
+        cta: 'Buka JPG ke PDF',
+        html: `
+<p>Tidak punya scanner? HP sudah cukup. Dengan sedikit trik saat memotret, hasil scan HP bisa sejelas scanner kantor, dan ukurannya tetap kecil untuk diunggah ke formulir online.</p>
+
+<h2>1. Ambil foto yang bagus</h2>
+<ul>
+<li><strong>Cahaya terang dan merata.</strong> Dekat jendela di siang hari paling bagus. Matikan flash karena bisa menimbulkan pantulan putih di kertas mengilap seperti ijazah atau KTP.</li>
+<li><strong>Alas gelap dan rata.</strong> Kertas putih di atas meja gelap membuat tepi dokumen terlihat jelas.</li>
+<li><strong>Potret dari atas, lurus.</strong> Pegang HP sejajar dengan kertas supaya tulisan tidak miring atau mengecil di satu sisi.</li>
+<li><strong>Isi layar dengan dokumen.</strong> Makin sedikit meja yang ikut terfoto, makin tajam tulisannya.</li>
+<li><strong>Jangan tertutup bayangan.</strong> Bayangan tangan atau HP sering jatuh di atas kertas. Geser posisi sampai bayangan hilang.</li>
+</ul>
+
+<h2>2. Pakai pemindai bawaan kalau ada</h2>
+<p>Banyak HP sudah punya fitur pindai dokumen yang otomatis meluruskan dan memotong tepi kertas. Di iPhone, coba fitur Pindai Dokumen di aplikasi Notes atau Files. Di Android, aplikasi Google Drive punya tombol Pindai. Hasilnya biasanya sudah berupa PDF. Kalau masih terlalu besar, lanjut ke langkah 5.</p>
+
+<h2>3. Ubah foto menjadi PDF</h2>
+<p>Kalau kamu memotret dengan kamera biasa, ubah fotonya menjadi PDF:</p>
+<ol>
+<li>Buka ${a('id', 'jpg-to-pdf', 'JPG ke PDF')}.</li>
+<li>Pilih semua foto halaman dokumen dan susun urutannya.</li>
+<li>Pilih ukuran halaman A4 dan margin kecil supaya rapi saat dicetak.</li>
+<li>Ketuk “Buat PDF” dan unduh hasilnya.</li>
+</ol>
+<p>Foto dari iPhone dalam format HEIC? Pakai ${a('id', 'heic-to-pdf', 'HEIC ke PDF')} supaya langsung jadi PDF.</p>
+
+<h2>4. Perbaiki halaman yang miring atau terbalik</h2>
+<p>Kalau ada halaman yang tersimpan menyamping atau terbalik, putar dengan ${a('id', 'rotate-pdf', 'Putar PDF')}. Ketuk halaman yang salah untuk memutarnya 90 derajat, lalu simpan.</p>
+
+<h2>5. Kecilkan ukurannya</h2>
+<p>Foto HP modern bisa 3 sampai 5MB per halaman. Untuk diunggah ke formulir, kompres dengan ${a('id', 'compress-pdf', 'Kompres PDF')} ke ukuran yang diminta, misalnya 500KB atau 1MB. Karena hasil scan memang berupa gambar, mode Maksimal biasanya memberi hasil paling kecil tanpa terlihat bedanya.</p>
+
+<h2>Periksa sebelum mengirim</h2>
+<p>Buka PDF akhir dan perbesar bagian yang penting: nama, nomor dokumen, tanggal dan tanda tangan. Kalau ada yang buram, potret ulang halaman itu dengan cahaya yang lebih terang atau pilih target ukuran yang lebih besar.</p>`,
+      },
+      en: {
+        title: 'How to Scan Documents to PDF with Your Phone (Clear and Small) | pdf1mb',
+        description:
+          'Tips for photographing documents with a phone so they are easy to read, turning the photos into a PDF, fixing sideways pages, and shrinking the file for upload.',
+        h1: 'Scan documents to *a clean PDF* with your phone',
+        cta: 'Open JPG to PDF',
+        html: `
+<p>No scanner? Your phone is enough. With a few tricks while taking the photo, a phone scan can look as clear as an office scanner, and still be small enough for online forms.</p>
+
+<h2>1. Take a good photo</h2>
+<ul>
+<li><strong>Bright, even light.</strong> Near a window in daylight is best. Turn off the flash, because it leaves a white glare on glossy paper such as certificates and ID cards.</li>
+<li><strong>A dark, flat surface.</strong> White paper on a dark table gives clear edges.</li>
+<li><strong>Shoot straight from above.</strong> Hold the phone parallel to the paper so the text is not slanted or smaller on one side.</li>
+<li><strong>Fill the screen with the document.</strong> The less table in the photo, the sharper the text.</li>
+<li><strong>Watch for shadows.</strong> Your hand or phone often casts a shadow on the page. Move until it is gone.</li>
+</ul>
+
+<h2>2. Use the built-in scanner if you have one</h2>
+<p>Many phones can scan documents and automatically straighten and crop the page. On iPhone, try the document scanner in the Notes or Files app. On Android, the Google Drive app has a Scan button. These usually give you a PDF straight away. If it is still too big, skip to step 5.</p>
+
+<h2>3. Turn the photos into a PDF</h2>
+<p>If you used the normal camera, convert the photos into a PDF:</p>
+<ol>
+<li>Open ${a('en', 'jpg-to-pdf', 'JPG to PDF')}.</li>
+<li>Choose the photos of every page and put them in order.</li>
+<li>Pick A4 page size and a small margin so it prints neatly.</li>
+<li>Tap “Create PDF” and download it.</li>
+</ol>
+<p>iPhone photos in HEIC format? Use ${a('en', 'heic-to-pdf', 'HEIC to PDF')} to go straight to a PDF.</p>
+
+<h2>4. Fix sideways or upside-down pages</h2>
+<p>If a page was saved sideways or upside down, fix it with ${a('en', 'rotate-pdf', 'Rotate PDF')}. Tap the wrong page to turn it 90 degrees, then save.</p>
+
+<h2>5. Make the file smaller</h2>
+<p>A modern phone photo can be 3 to 5MB per page. For online forms, use ${a('en', 'compress-pdf', 'Compress PDF')} and pick the size you need, such as 500KB or 1MB. Because scans are already images, Maximum mode usually gives the smallest file with no visible difference.</p>
+
+<h2>Check before you send</h2>
+<p>Open the final PDF and zoom in on the important parts: names, document numbers, dates and signatures. If anything is blurry, retake that page in better light or choose a larger target size.</p>`,
+      },
+    },
+  },
+];
+
+export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug)!;
+/** Guides that use or mention a tool, main tool first. */
+export const guidesForTool = (tool: string) =>
+  [...GUIDES.filter((g) => g.tool === tool), ...GUIDES.filter((g) => g.tool !== tool && g.related.includes(tool))];
+
+export const guidesUi = {
+  en: {
+    nav: 'Guides',
+    title: 'PDF Guides and Tips — pdf1mb',
+    description:
+      'Short, practical guides: compress PDFs for job and government portals, merge documents, convert iPhone photos and scan with your phone.',
+    h1: 'PDF *guides* and tips',
+    intro: 'Short, practical guides for everyday document chores, from strict upload limits to iPhone photos.',
+    updated: 'Updated',
+    read: 'Read guide',
+    related: 'Related guides',
+    more: 'More guides',
+    all: 'All guides',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  },
+  id: {
+    nav: 'Panduan',
+    title: 'Panduan dan Tips PDF — pdf1mb',
+    description:
+      'Panduan singkat dan praktis: kompres PDF untuk CPNS dan lamaran kerja, gabung dokumen, ubah foto iPhone, dan scan dokumen pakai HP.',
+    h1: '*Panduan* dan tips PDF',
+    intro: 'Panduan singkat untuk urusan dokumen sehari-hari, dari batas ukuran unggah sampai foto iPhone.',
+    updated: 'Diperbarui',
+    read: 'Baca panduan',
+    related: 'Panduan terkait',
+    more: 'Panduan lainnya',
+    all: 'Semua panduan',
+    months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+  },
+} as const;
+
+export const fmtDate = (lang: Lang, ymd: string) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return `${d} ${guidesUi[lang].months[m - 1]} ${y}`;
+};

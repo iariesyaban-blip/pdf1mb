@@ -1,0 +1,43 @@
+---
+import Base from '../../../layouts/Base.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import { GUIDES, guidesUi } from '../../../i18n/guides';
+import { href, type Lang } from '../../../i18n/ui';
+import { SITE } from '../../../config';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'id' } }];
+}
+const lang: Lang = Astro.params.lang === 'id' ? 'id' : 'en';
+const g = guidesUi[lang];
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: g.title,
+    url: SITE.url + href(lang, 'guides'),
+    inLanguage: lang,
+    hasPart: GUIDES.map((x) => ({ '@type': 'Article', headline: x.text[lang].h1.replace(/\*/g, ''), url: SITE.url + href(lang, 'guides/' + x.slug) })),
+  },
+];
+---
+<Base lang={lang} slug="guides" title={g.title} description={g.description} jsonld={jsonld}>
+  <div class="wrap narrow guide-page">
+    <section class="tool-head">
+      <h1 set:html={g.h1.replace(/\*(.+?)\*/g, '<em>$1</em>')} />
+      <p>{g.intro}</p>
+    </section>
+    <ul class="guide-list">
+      {GUIDES.map((x) => (
+        <li>
+          <a class="guide-card" href={href(lang, 'guides/' + x.slug)}>
+            <strong>{x.text[lang].h1.replace(/\*/g, '')}</strong>
+            <span>{x.text[lang].description}</span>
+            <span class="gc-more">{g.read} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <AdSlot lang={lang} position="bottom" />
+  </div>
+</Base>

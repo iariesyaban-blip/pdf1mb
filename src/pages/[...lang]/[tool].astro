@@ -11,6 +11,7 @@ import HeicToJpg from '../../components/tools/HeicToJpg.astro';
 import Rotate from '../../components/tools/Rotate.astro';
 import DeletePages from '../../components/tools/DeletePages.astro';
 import { TOOLS, toolBySlug } from '../../i18n/tools';
+import { guidesForTool, guidesUi } from '../../i18n/guides';
 import { ui, href, type Lang } from '../../i18n/ui';
 import { SITE } from '../../config';
 
@@ -52,6 +53,7 @@ const jsonld = [
   },
 ];
 const others = TOOLS.filter((t) => t.slug !== tool.slug);
+const guides = guidesForTool(tool.slug);
 ---
 <Base lang={lang} slug={tool.slug} title={x.title} description={x.description} jsonld={jsonld}>
   <div class="wrap">
@@ -98,6 +100,15 @@ const others = TOOLS.filter((t) => t.slug !== tool.slug);
           </details>
         ))}
       </div>
+
+      {guides.length > 0 && (
+        <>
+          <h2>{guidesUi[lang].related}</h2>
+          <ul class="guide-links">
+            {guides.map((g) => <li><a href={href(lang, 'guides/' + g.slug)}>{g.text[lang].h1.replace(/\*/g, '')}</a></li>)}
+          </ul>
+        </>
+      )}
 
       <h2>{s.otherTools}</h2>
     </article>
