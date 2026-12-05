@@ -13,7 +13,7 @@ export const SITE = {
   },
   // Google Analytics 4 measurement ID, e.g. 'G-AB12CD34EF'.
   // Leave empty to turn Analytics off (no Google script is loaded).
-  gaMeasurementId: '',
+  gaMeasurementId: 'G-JGRG4WVGRK',
   // Google AdSense publisher ID, e.g. 'ca-pub-1234567890123456'.
   // Leave empty until AdSense approves the site. While empty, ad slots
   // stay invisible and no AdSense script is loaded.
