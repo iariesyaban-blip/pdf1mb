@@ -23,7 +23,7 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
 <li>Convert PDF to JPG and JPG to PDF</li>
 </ul>
 <h2>How we keep it free</h2>
-<p>pdf1mb is free with no sign-up, no watermark and no limits. We cover hosting costs with a few unobtrusive ads and with donations from people who find the tools useful.</p>
+<p>pdf1mb is free with no sign-up, no watermark and no limits. We cover hosting costs with a few unobtrusive ads and with tips from people who find the tools useful.</p>
 <h2>Made in Indonesia, for everyone</h2>
 <p>pdf1mb is available in English and Bahasa Indonesia. It is designed for phones first, because that is how most people get things done today.</p>`,
     },
@@ -41,7 +41,7 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
 <li>Ubah PDF ke JPG dan JPG ke PDF</li>
 </ul>
 <h2>Bagaimana tetap gratis</h2>
-<p>pdf1mb gratis tanpa daftar akun, tanpa watermark dan tanpa batas. Biaya hosting ditutup dari beberapa iklan yang tidak mengganggu dan dari donasi orang-orang yang merasa terbantu.</p>
+<p>pdf1mb gratis tanpa daftar akun, tanpa watermark dan tanpa batas. Biaya hosting ditutup dari beberapa iklan yang tidak mengganggu dan dari tip orang-orang yang merasa terbantu.</p>
 <h2>Buatan Indonesia, untuk semua</h2>
 <p>pdf1mb tersedia dalam Bahasa Indonesia dan Inggris, dan dirancang untuk HP terlebih dahulu, karena di situlah kebanyakan orang menyelesaikan urusannya.</p>`,
     },
@@ -91,8 +91,8 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
 <p>Visitors from the European Economic Area, the United Kingdom and Switzerland will be asked for consent before personalised ads are shown, through a consent message provided by Google.</p>
 <h2>4. Local storage and offline use</h2>
 <p>pdf1mb stores the website’s own files in your browser (a “service worker” cache) so that it can load quickly and work offline. We also store small preferences, such as whether you dismissed a language suggestion. This data stays on your device and you can clear it at any time in your browser settings.</p>
-<h2>5. Donations</h2>
-<p>If you choose to donate, the payment is handled by the donation platform (such as Ko-fi or Saweria) under its own privacy policy. We do not receive your payment card details.</p>
+<h2>5. Tips</h2>
+<p>If you choose to leave a tip, the payment is handled by the tipping platform (such as Ko-fi or Saweria) under its own privacy policy. We do not receive your payment card details.</p>
 <h2>6. Children</h2>
 <p>pdf1mb is a general-audience tool and does not knowingly collect personal information from children.</p>
 <h2>7. Changes</h2>
@@ -122,8 +122,8 @@ export const PAGES: Record<'about' | 'contact' | 'privacy' | 'terms', Record<Lan
 <p>Pengunjung dari Wilayah Ekonomi Eropa, Inggris dan Swiss akan dimintai persetujuan sebelum iklan yang dipersonalisasi ditampilkan, melalui pesan persetujuan dari Google.</p>
 <h2>4. Penyimpanan lokal dan penggunaan offline</h2>
 <p>pdf1mb menyimpan file situs itu sendiri di browser kamu (cache “service worker”) agar cepat dibuka dan bisa dipakai offline. Kami juga menyimpan preferensi kecil, misalnya apakah kamu sudah menutup saran bahasa. Data ini tetap berada di perangkatmu dan bisa dihapus kapan saja lewat pengaturan browser.</p>
-<h2>5. Donasi</h2>
-<p>Jika kamu berdonasi, pembayaran ditangani oleh platform donasi (seperti Saweria atau Ko-fi) sesuai kebijakan privasi mereka sendiri. Kami tidak menerima data kartu pembayaran kamu.</p>
+<h2>5. Tip</h2>
+<p>Jika kamu memberi tip, pembayaran ditangani oleh platform tip (seperti Saweria atau Ko-fi) sesuai kebijakan privasi mereka sendiri. Kami tidak menerima data kartu pembayaran kamu.</p>
 <h2>6. Anak-anak</h2>
 <p>pdf1mb adalah alat untuk umum dan tidak dengan sengaja mengumpulkan informasi pribadi dari anak-anak.</p>
 <h2>7. Perubahan</h2>
