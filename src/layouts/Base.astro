@@ -90,6 +90,9 @@ const manifest = lang === 'en' ? '/manifest.webmanifest' : '/id/manifest.webmani
               ))}
             </div>
           </details>
+          <a class="guides-link" href={href(lang, 'guides')} aria-label={guidesUi[lang].nav}>
+            <Icon name="book" size={18} /> <span class="guides-label">{guidesUi[lang].nav}</span>
+          </a>
           <a class="lang-link" href={href(other, slug)} hreflang={other} lang={other} title={s.langSwitch}>
             <Icon name="globe" size={18} /> {s.langSwitchShort}
           </a>
