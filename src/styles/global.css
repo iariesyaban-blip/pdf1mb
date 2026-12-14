@@ -325,7 +325,8 @@ h1 em, .hero .h1 em { font-style: normal; background: var(--grad-text); -webkit-
 .menu-pop a { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 500; }
 .menu-pop a:hover { background: var(--surface-2); }
 @media (max-width: 420px) { .menu-label { display: none; } .menu-pop { right: -96px; } }
-.header-nav .lang-link { height: 40px; border-radius: 999px; padding: 8px 14px; }
+.header-nav .lang-link, .header-nav .guides-link { height: 40px; border-radius: 999px; padding: 8px 14px; }
+@media (max-width: 520px) { .guides-label { display: none; } }
 
 .footer-simple { display: grid; gap: 10px; justify-items: start; }
 .footer-simple p { margin: 0; }
