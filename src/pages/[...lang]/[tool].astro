@@ -8,6 +8,7 @@ import Split from '../../components/tools/Split.astro';
 import PdfToJpg from '../../components/tools/PdfToJpg.astro';
 import JpgToPdf from '../../components/tools/JpgToPdf.astro';
 import HeicToJpg from '../../components/tools/HeicToJpg.astro';
+import CompressImage from '../../components/tools/CompressImage.astro';
 import Rotate from '../../components/tools/Rotate.astro';
 import DeletePages from '../../components/tools/DeletePages.astro';
 import { TOOLS, toolBySlug } from '../../i18n/tools';
@@ -68,6 +69,7 @@ const guides = guidesForTool(tool.slug);
     <script type="application/json" id="t" set:html={JSON.stringify(s.t).replace(/</g, '\\u003c')} />
     <section class="panel" id="tool">
       {tool.slug === 'compress-pdf' && <Compress lang={lang} />}
+      {tool.slug === 'compress-image' && <CompressImage lang={lang} />}
       {tool.slug === 'merge-pdf' && <Merge lang={lang} />}
       {tool.slug === 'split-pdf' && <Split lang={lang} />}
       {tool.slug === 'pdf-to-jpg' && <PdfToJpg lang={lang} />}
