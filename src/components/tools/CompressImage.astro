@@ -116,6 +116,7 @@ const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
   /** Read the resize box as pixels (0 = side left empty). */
   function boxPx() {
     const unit = picked('ciunit');
+    if (unit === 'none') return { unit, w: 0, h: 0 }; // ignore numbers left in the boxes
     const f = unit === 'cm' ? Number(picked('cidpi')) / 2.54 : 1;
     return { unit, w: Math.round(num(wIn) * f), h: Math.round(num(hIn) * f) };
   }
