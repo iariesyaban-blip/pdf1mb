@@ -155,6 +155,118 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    slug: 'compress-image',
+    icon: 'shrinkImage',
+    text: {
+      en: {
+        name: 'Compress image',
+        short: 'Shrink a JPG, PNG or WebP to 200KB, 100KB or any size, and resize it.',
+        title: 'Compress Image to 200KB, 100KB or Any Size — Resize in px or cm | pdf1mb',
+        description:
+          'Compress JPG, PNG and WebP images to 500KB, 200KB, 100KB or a custom size, and resize them in pixels or centimetres. Free, no upload, works on your phone.',
+        h1: 'Compress images to *the size you need*',
+        intro:
+          'Shrink photos to 200KB, 100KB or any size, and resize them in px or cm.',
+        steps: [
+          'Choose one or more images (JPG, PNG, WebP or iPhone HEIC).',
+          'Pick the maximum size, for example 200 KB, and if needed a new size in pixels or centimetres.',
+          'Tap “Compress image” and download each picture, or all of them as a ZIP.',
+        ],
+        about: [
+          {
+            h: 'Made for upload limits',
+            p: [
+              'Registration, scholarship and job application forms often only accept photos under 500KB, 200KB or even 100KB. Pick the limit and pdf1mb lowers the image quality step by step, and the resolution only if needed, until each picture fits. You get the sharpest result that is still under the limit.',
+              'The result is a <strong>JPG</strong> by default, because almost every form accepts it. You can also keep the original format or save as PNG or WebP. PNG has no quality setting, so to reach a limit pdf1mb makes the picture smaller instead.',
+            ],
+          },
+          {
+            h: 'Resize in pixels or centimetres',
+            p: [
+              'Some forms ask for an exact size, such as 400 × 600 pixels, or a printed photo size such as <strong>3 × 4 cm</strong> or <strong>4 × 6 cm</strong>. Fill in one side to keep the proportions, or both sides for an exact size. With both sides, pdf1mb crops the centre of the photo so nothing gets stretched.',
+              'For centimetres, choose the print resolution: 300 DPI is the usual choice for printed photos, 150 DPI gives a smaller file. JPG files also store this resolution, so they print at the right size.',
+            ],
+          },
+          {
+            h: 'Need a PDF instead?',
+            p: [
+              'Put your photos into one document with <a href="../jpg-to-pdf/">JPG to PDF</a>, and shrink an existing PDF with <a href="../compress-pdf/">Compress PDF</a>.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqEn,
+          {
+            q: 'Will the photo look worse?',
+            a: 'A little, at small sizes. 500 KB is still sharp for most uses, and 200 KB is fine for ID photos, passport-style photos and photos of documents. Zoom in on the result to check that names and numbers are still clear.',
+          },
+          {
+            q: 'Why is my 100 KB photo smaller in pixels than the original?',
+            a: 'When lower quality alone is not enough to reach the limit, pdf1mb reduces the resolution too. The new size in pixels is shown under each result.',
+          },
+          {
+            q: 'Can I compress iPhone HEIC photos?',
+            a: 'Yes. HEIC photos are read in your browser and saved as JPG, PNG or WebP. See also <a href="../heic-to-jpg/">HEIC to JPG</a>.',
+          },
+          freeFaqEn,
+        ],
+      },
+      id: {
+        name: 'Kompres gambar',
+        short: 'Kecilkan JPG, PNG atau WebP ke 200KB, 100KB atau ukuran berapa pun, lalu ubah ukurannya.',
+        title: 'Kompres Foto ke 200KB, 100KB atau Ukuran Bebas — Ubah Ukuran px dan cm | pdf1mb',
+        description:
+          'Kompres foto JPG, PNG dan WebP ke 500KB, 200KB, 100KB atau ukuran sendiri, dan ubah ukurannya dalam piksel atau sentimeter, misalnya pas foto 3x4. Gratis, tanpa upload, langsung dari HP.',
+        h1: 'Kompres foto *sesuai ukuran yang diminta*',
+        intro:
+          'Kecilkan foto ke 200KB, 100KB atau ukuran berapa pun, dan ubah ukurannya dalam px atau cm.',
+        steps: [
+          'Pilih satu atau beberapa gambar (JPG, PNG, WebP atau HEIC dari iPhone).',
+          'Pilih ukuran maksimal, misalnya 200 KB, dan kalau perlu ukuran baru dalam piksel atau sentimeter.',
+          'Ketuk “Kompres gambar” lalu unduh tiap gambar, atau semuanya sekaligus dalam ZIP.',
+        ],
+        about: [
+          {
+            h: 'Pas untuk batas ukuran upload',
+            p: [
+              'Formulir pendaftaran CPNS, sekolah, beasiswa dan lamaran kerja sering hanya menerima foto di bawah 500KB, 200KB atau bahkan 100KB. Pilih batasnya, lalu pdf1mb menurunkan kualitas foto sedikit demi sedikit, dan baru mengecilkan resolusinya kalau perlu, sampai setiap foto pas. Hasilnya foto paling tajam yang masih di bawah batas.',
+              'Secara bawaan hasilnya <strong>JPG</strong>, format yang diterima hampir semua formulir. Kamu juga bisa memakai format asli, atau menyimpan sebagai PNG atau WebP. PNG tidak punya pengaturan kualitas, jadi untuk mencapai batas ukuran, pdf1mb mengecilkan resolusinya.',
+            ],
+          },
+          {
+            h: 'Ubah ukuran dalam piksel atau sentimeter',
+            p: [
+              'Ada formulir yang meminta ukuran persis, misalnya 400 × 600 piksel, atau ukuran cetak seperti pas foto <strong>3 × 4 cm</strong> dan <strong>4 × 6 cm</strong>. Isi satu sisi supaya proporsinya tetap, atau isi keduanya untuk ukuran persis. Kalau keduanya diisi, pdf1mb memotong bagian tengah foto supaya tidak gepeng atau melar.',
+              'Untuk sentimeter, pilih resolusi cetak: 300 DPI biasa dipakai untuk foto cetak, 150 DPI membuat file lebih kecil. File JPG juga menyimpan resolusi ini, jadi ukurannya pas saat dicetak.',
+            ],
+          },
+          {
+            h: 'Butuh PDF?',
+            p: [
+              'Gabungkan foto jadi satu dokumen dengan <a href="../jpg-to-pdf/">JPG ke PDF</a>, dan kecilkan PDF yang sudah ada dengan <a href="../compress-pdf/">Kompres PDF</a>.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqId,
+          {
+            q: 'Apakah fotonya jadi jelek?',
+            a: 'Sedikit, kalau ukurannya sangat kecil. 500 KB masih tajam untuk kebanyakan keperluan, dan 200 KB cukup untuk foto KTP, pas foto dan foto dokumen. Perbesar hasilnya untuk memastikan nama dan angka masih terbaca.',
+          },
+          {
+            q: 'Kenapa foto 100 KB saya jadi lebih kecil resolusinya?',
+            a: 'Kalau menurunkan kualitas saja belum cukup untuk mencapai batas, pdf1mb ikut mengecilkan resolusinya. Ukuran baru dalam piksel tampil di bawah setiap hasil.',
+          },
+          {
+            q: 'Bisa untuk foto HEIC dari iPhone?',
+            a: 'Bisa. Foto HEIC dibaca langsung di browser lalu disimpan sebagai JPG, PNG atau WebP. Lihat juga <a href="../heic-to-jpg/">HEIC ke JPG</a>.',
+          },
+          freeFaqId,
+        ],
+      },
+    },
+  },
+  {
     slug: 'merge-pdf',
     icon: 'merge',
     text: {

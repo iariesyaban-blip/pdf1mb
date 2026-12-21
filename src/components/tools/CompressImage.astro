@@ -1,0 +1,297 @@
+---
+import Dropzone from './Dropzone.astro';
+import { ui, type Lang } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].t;
+// Common photo sizes in cm (width × height), e.g. Indonesian pas foto.
+const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
+---
+<div id="cimg">
+  <Dropzone id="ciz" label={t.dropImgAll} accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,image/*" btn={t.choose} />
+  <ul class="file-list" id="ci-list"></ul>
+
+  <div class="options" id="ci-opts" hidden>
+    <div>
+      <span class="opt-label">{t.imgMaxSize}</span>
+      <div class="seg">
+        <label><input type="radio" name="cisize" value="0" /><span>{t.imgNoLimit}</span></label>
+        <label><input type="radio" name="cisize" value="1024" /><span>1 MB</span></label>
+        <label><input type="radio" name="cisize" value="500" /><span>500 KB</span></label>
+        <label><input type="radio" name="cisize" value="200" checked /><span>200 KB</span></label>
+        <label><input type="radio" name="cisize" value="100" /><span>100 KB</span></label>
+        <label><input type="radio" name="cisize" value="custom" /><span>{t.custom}</span></label>
+      </div>
+      <div class="ci-row" id="ci-custom" hidden>
+        <input class="input ci-num" id="ci-kb" type="number" min="10" max="50000" step="1" inputmode="numeric" placeholder="300" aria-label={t.customKb} />
+        <span>KB</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="opt-label">{t.imgResize}</span>
+      <div class="seg">
+        <label><input type="radio" name="ciunit" value="none" checked /><span>{t.imgKeep}</span></label>
+        <label><input type="radio" name="ciunit" value="px" /><span>{t.imgPx}</span></label>
+        <label><input type="radio" name="ciunit" value="cm" /><span>{t.imgCm}</span></label>
+      </div>
+      <div id="ci-dims" hidden>
+        <div class="ci-presets" id="ci-presets" hidden>
+          {PRESETS.map(([w, h]) => (
+            <button type="button" class="btn btn-sm btn-ghost" data-w={w} data-h={h}>{w} × {h} cm</button>
+          ))}
+        </div>
+        <div class="ci-row">
+          <label class="ci-field"><span>{t.imgWidth}</span><input class="input ci-num" id="ci-w" type="number" min="0" step="any" inputmode="decimal" /></label>
+          <span class="ci-x">×</span>
+          <label class="ci-field"><span>{t.imgHeight}</span><input class="input ci-num" id="ci-h" type="number" min="0" step="any" inputmode="decimal" /></label>
+          <span class="ci-unit" id="ci-unit">px</span>
+        </div>
+        <div class="ci-row" id="ci-dpi-row" hidden>
+          <span class="ci-sub">{t.imgDpi}</span>
+          <div class="seg">
+            <label><input type="radio" name="cidpi" value="150" /><span>150 DPI</span></label>
+            <label><input type="radio" name="cidpi" value="300" checked /><span>300 DPI</span></label>
+          </div>
+          <span class="hint ci-px" id="ci-px"></span>
+        </div>
+        <label class="ci-check" id="ci-crop-row" hidden><input type="checkbox" id="ci-crop" checked /> <span>{t.imgCrop}</span></label>
+        <p class="hint">{t.imgDimsHint}</p>
+      </div>
+    </div>
+
+    <div>
+      <span class="opt-label">{t.imgFormat}</span>
+      <div class="seg">
+        <label><input type="radio" name="cifmt" value="jpg" checked /><span>{t.imgJpg}</span></label>
+        <label><input type="radio" name="cifmt" value="same" /><span>{t.imgSame}</span></label>
+        <label><input type="radio" name="cifmt" value="png" /><span>PNG</span></label>
+        <label><input type="radio" name="cifmt" value="webp" /><span>WebP</span></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="ci-go" disabled>{t.imgCompress}</button>
+    <button class="btn btn-ok" id="ci-zip" hidden>{t.downloadAll}</button>
+    <button class="btn btn-ghost" id="ci-clear" hidden>{t.clear}</button>
+  </div>
+  <div class="progress" id="ci-prog" hidden><i></i></div>
+  <p class="hint" id="ci-status" hidden></p>
+  <div class="thumbs" id="ci-out"></div>
+  <div id="ci-msg"></div>
+</div>
+
+<style>
+  .ci-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin-top: 10px; }
+  .ci-num { width: 110px; max-width: 110px; }
+  .ci-field { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+  .ci-x, .ci-unit { padding-bottom: 10px; color: var(--muted); }
+  .ci-row:has(.seg) { align-items: center; }
+  .ci-sub { font-size: 0.9rem; color: var(--muted); }
+  .ci-px { margin: 0; }
+  .ci-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ci-check { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; }
+  .ci-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+
+<script>
+  import { $, T, esc, fmtBytes, baseName, isImageFile, setupDropzone, downloadBlob, makeZip, setBusy, tick } from '../../lib/common';
+  import { decodeImage, isHeicName, preloadHeic } from '../../lib/heic';
+  import { encodeFit, canEncodeWebp, type OutType } from '../../lib/imgfit';
+
+  const t = T();
+  const files: File[] = [];
+  let results: { name: string; blob: Blob }[] = [];
+  const list = $('#ci-list');
+  const go = $<HTMLButtonElement>('#ci-go');
+  const msg = $('#ci-msg');
+  const out = $('#ci-out');
+  const status = $('#ci-status');
+  const wIn = $<HTMLInputElement>('#ci-w');
+  const hIn = $<HTMLInputElement>('#ci-h');
+
+  const picked = (name: string) => (document.querySelector(`input[name=${name}]:checked`) as HTMLInputElement).value;
+  const num = (el: HTMLInputElement) => { const v = parseFloat(el.value.replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; };
+
+  /** Read the resize box as pixels (0 = side left empty). */
+  function boxPx() {
+    const unit = picked('ciunit');
+    const f = unit === 'cm' ? Number(picked('cidpi')) / 2.54 : 1;
+    return { unit, w: Math.round(num(wIn) * f), h: Math.round(num(hIn) * f) };
+  }
+
+  function syncOptions() {
+    $('#ci-custom').hidden = picked('cisize') !== 'custom';
+    const unit = picked('ciunit');
+    $('#ci-dims').hidden = unit === 'none';
+    $('#ci-unit').textContent = unit;
+    $('#ci-presets').hidden = unit !== 'cm';
+    $('#ci-dpi-row').hidden = unit !== 'cm';
+    $('#ci-crop-row').hidden = !(num(wIn) && num(hIn));
+    const b = boxPx();
+    $('#ci-px').textContent = unit === 'cm' && (b.w || b.h) ? `= ${b.w || '…'} × ${b.h || '…'} px` : '';
+  }
+  document.querySelectorAll('#ci-opts input').forEach((el) => el.addEventListener('input', syncOptions));
+  document.querySelectorAll('#ci-opts input[type=radio]').forEach((el) => el.addEventListener('change', syncOptions));
+  document.querySelectorAll<HTMLButtonElement>('#ci-presets button').forEach((b) =>
+    b.addEventListener('click', () => { wIn.value = b.dataset.w!; hIn.value = b.dataset.h!; syncOptions(); }),
+  );
+
+  function render() {
+    list.innerHTML = '';
+    files.forEach((f, i) => {
+      const li = document.createElement('li');
+      li.className = 'file-item';
+      const ext = (f.name.match(/\.([^.]+)$/)?.[1] || 'IMG').slice(0, 4).toUpperCase();
+      li.innerHTML = `<div class="fi-icon">${esc(ext)}</div><div class="fi-main"><div class="fi-name">${esc(f.name)}</div><div class="fi-meta">${fmtBytes(f.size)}</div></div>
+        <div class="fi-actions"><button class="icon-btn" aria-label="${esc(t.remove)}">✕</button></div>`;
+      li.querySelector('button')!.addEventListener('click', () => { files.splice(i, 1); render(); });
+      list.appendChild(li);
+    });
+    go.disabled = files.length === 0;
+    $('#ci-clear').hidden = files.length === 0 && results.length === 0;
+    $('#ci-opts').hidden = files.length === 0;
+    syncOptions();
+  }
+
+  function resetResults() {
+    out.querySelectorAll('img').forEach((im) => URL.revokeObjectURL(im.src));
+    out.innerHTML = '';
+    results = [];
+    $('#ci-zip').hidden = true;
+  }
+
+  setupDropzone($('#ciz'), (fs) => {
+    msg.innerHTML = '';
+    const bad: string[] = [];
+    for (const f of fs) {
+      if (isImageFile(f) || /^$|octet-stream/.test(f.type)) files.push(f);
+      else bad.push(f.name);
+      if (isHeicName(f)) preloadHeic();
+    }
+    if (bad.length) msg.innerHTML = `<div class="notice err">${esc(bad.join(', '))}: ${esc(t.notImg)}</div>`;
+    resetResults();
+    render();
+  });
+
+  $('#ci-clear').addEventListener('click', () => { files.length = 0; resetResults(); msg.innerHTML = ''; render(); });
+
+  /** The file's own format, from its type or name. */
+  function inType(f: File): string {
+    if (/^image\/(png|webp|jpeg)$/i.test(f.type)) return f.type.toLowerCase();
+    if (/\.png$/i.test(f.name)) return 'image/png';
+    if (/\.webp$/i.test(f.name)) return 'image/webp';
+    if (/\.jpe?g$/i.test(f.name)) return 'image/jpeg';
+    return '';
+  }
+  const EXT: Record<OutType, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
+
+  /** Write the print resolution into a JPEG's JFIF header, so it prints at the chosen cm size. */
+  async function withDpi(blob: Blob, dpi: number): Promise<Blob> {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    const jfif = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff && b[3] === 0xe0 && String.fromCharCode(...b.slice(6, 11)) === 'JFIF\0';
+    if (!jfif) return blob;
+    b[13] = 1; // units: dots per inch
+    b[14] = dpi >> 8; b[15] = dpi & 255;
+    b[16] = dpi >> 8; b[17] = dpi & 255;
+    return new Blob([b], { type: blob.type });
+  }
+
+  go.addEventListener('click', async () => {
+    if (!files.length) return;
+    msg.innerHTML = '';
+    const sizeVal = picked('cisize');
+    const kb = sizeVal === 'custom' ? num($<HTMLInputElement>('#ci-kb')) : Number(sizeVal);
+    if (sizeVal === 'custom' && !kb) { msg.innerHTML = `<div class="notice err">${esc(t.imgBadKb)}</div>`; return; }
+    const maxBytes = Math.round(kb * 1000); // forms often mean 1 KB = 1000 bytes, so stay under both
+    const box = boxPx();
+    if (box.unit !== 'none' && !box.w && !box.h) { msg.innerHTML = `<div class="notice err">${esc(t.imgBadDims)}</div>`; return; }
+    const cropOn = $<HTMLInputElement>('#ci-crop').checked;
+    const fmt = picked('cifmt');
+    const webp = await canEncodeWebp();
+    const dpi = box.unit === 'cm' ? Number(picked('cidpi')) : 0;
+
+    setBusy(go, true);
+    resetResults();
+    const prog = $('#ci-prog');
+    const fill = prog.querySelector('i') as HTMLElement;
+    prog.hidden = false;
+    const errors: string[] = [];
+    const notes = new Set<string>();
+    let saved = 0;
+    const slow = setTimeout(() => { status.textContent = t.heicLoading; status.hidden = false; }, 1500);
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      fill.style.width = Math.round((i / files.length) * 100) + '%';
+      try {
+        const own = inType(f);
+        let type: OutType = fmt === 'png' ? 'image/png' : fmt === 'webp' ? 'image/webp' : fmt === 'same' && (own === 'image/png' || own === 'image/webp') ? own : 'image/jpeg';
+        if (type === 'image/webp' && !webp) { type = 'image/jpeg'; notes.add(t.imgNoWebp); }
+
+        const d = await decodeImage(f, t.notImg);
+        clearTimeout(slow);
+        status.hidden = true;
+        const W = d.width, H = d.height;
+        let tw = W, th = H, crop: { sx: number; sy: number; sw: number; sh: number } | undefined;
+        if (box.w && box.h) {
+          if (cropOn) {
+            tw = box.w; th = box.h;
+            const ar = tw / th;
+            if (W / H > ar) { const sw = H * ar; crop = { sx: (W - sw) / 2, sy: 0, sw, sh: H }; }
+            else { const sh = W / ar; crop = { sx: 0, sy: (H - sh) / 2, sw: W, sh }; }
+          } else {
+            const s = Math.min(box.w / W, box.h / H);
+            tw = Math.round(W * s); th = Math.round(H * s);
+          }
+        } else if (box.w) { tw = box.w; th = Math.round((H * box.w) / W); }
+        else if (box.h) { th = box.h; tw = Math.round((W * box.h) / H); }
+
+        const untouched = tw === W && th === H && !crop && type === own;
+        let blob: Blob, ow = tw, oh = th, kept = false;
+        if (untouched && maxBytes && f.size <= maxBytes) {
+          blob = f; kept = true; ow = W; oh = H; notes.add(t.already);
+        } else {
+          const r = await encodeFit(d.source, tw, th, { type, maxBytes, crop });
+          blob = r.blob; ow = r.width; oh = r.height;
+          if (!r.fits) notes.add(t.notReached);
+          if (untouched && blob.size >= f.size) { blob = f; kept = true; ow = W; oh = H; notes.add(t.noGain); }
+          else if (dpi && type === 'image/jpeg') blob = await withDpi(blob, dpi);
+        }
+        d.close();
+        saved += Math.max(0, f.size - blob.size);
+        const name = kept ? f.name : baseName(f.name) + EXT[type];
+        results.push({ name, blob });
+        const url = URL.createObjectURL(blob);
+        const el = document.createElement('div');
+        el.className = 'thumb';
+        el.innerHTML = `<div class="tw"><img src="${url}" alt="${esc(name)}" loading="lazy"></div><div class="tn">${esc(name)}<br>${fmtBytes(f.size)} → <strong>${fmtBytes(blob.size)}</strong><br>${ow} × ${oh} px</div><button class="btn btn-sm btn-ok tdl">${esc(t.download)}</button>`;
+        el.querySelector('button')!.addEventListener('click', () => downloadBlob(blob, name));
+        out.appendChild(el);
+      } catch (e: any) {
+        console.error(e);
+        errors.push(f.name);
+      }
+      await tick();
+    }
+    clearTimeout(slow);
+    status.hidden = true;
+    prog.hidden = true;
+    if (errors.length) msg.innerHTML = `<div class="notice err">${esc(errors.join(', '))}: ${esc(t.notImg)}</div>`;
+    if (results.length) {
+      const total = results.reduce((a, r) => a + r.blob.size, 0);
+      const extra = [...notes].map((n) => `<br>${esc(n)}`).join('');
+      msg.innerHTML += `<div class="notice ok">${esc(t.done)} · ${results.length} · ${fmtBytes(total)}${saved ? ` (${fmtBytes(saved)} ${esc(t.saved)})` : ''}${extra}</div>`;
+    }
+    $('#ci-zip').hidden = results.length < 2;
+    if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
+    setBusy(go, false);
+    $('#ci-clear').hidden = false;
+  });
+
+  $('#ci-zip').addEventListener('click', async () => {
+    const b = $<HTMLButtonElement>('#ci-zip');
+    setBusy(b, true);
+    downloadBlob(await makeZip(results), 'pdf1mb-images.zip');
+    setBusy(b, false);
+  });
+</script>

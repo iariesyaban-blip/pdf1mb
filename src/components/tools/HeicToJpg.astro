@@ -31,7 +31,8 @@ const t = ui[Astro.props.lang].t;
 </div>
 
 <script>
-  import { $, T, esc, fmtBytes, baseName, isImageFile, setupDropzone, downloadBlob, makeZip, setBusy, canvasToBlob, tick } from '../../lib/common';
+  import { $, T, esc, fmtBytes, baseName, isImageFile, setupDropzone, downloadBlob, makeZip, setBusy, tick } from '../../lib/common';
+  import { encodeFit } from '../../lib/imgfit';
   import { decodeImage, isHeicName, preloadHeic } from '../../lib/heic';
 
   const t = T();
@@ -81,42 +82,6 @@ const t = ui[Astro.props.lang].t;
 
   $('#h-clear').addEventListener('click', () => { files.length = 0; resetResults(); msg.innerHTML = ''; render(); });
 
-  /** Encode as JPEG, lowering quality and then resolution until it fits maxBytes (0 = no limit). */
-  async function toJpeg(src: CanvasImageSource, w: number, h: number, maxBytes: number): Promise<Blob> {
-    const c = document.createElement('canvas');
-    const ctx = c.getContext('2d', { alpha: false })!;
-    let scale = Math.min(1, 8000 / Math.max(w, h));
-    let best: Blob | null = null;
-    for (let round = 0; round < 8; round++) {
-      c.width = Math.max(1, Math.round(w * scale));
-      c.height = Math.max(1, Math.round(h * scale));
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(src, 0, 0, c.width, c.height);
-      const top = await canvasToBlob(c, 'image/jpeg', 0.92);
-      if (!maxBytes || top.size <= maxBytes) { best = top; break; }
-      // Binary search the quality between 0.45 and 0.92.
-      let lo = 0.45, hi = 0.92, found: Blob | null = null;
-      const low = await canvasToBlob(c, 'image/jpeg', lo);
-      if (low.size <= maxBytes) {
-        found = low;
-        for (let k = 0; k < 6; k++) {
-          const q = (lo + hi) / 2;
-          const b = await canvasToBlob(c, 'image/jpeg', q);
-          if (b.size <= maxBytes) { found = b; lo = q; } else hi = q;
-        }
-      }
-      if (found) { best = found; break; }
-      best = low;
-      // Still too big at low quality: shrink the picture and try again.
-      scale *= Math.max(0.5, Math.min(0.9, Math.sqrt(maxBytes / low.size) * 0.95));
-      await tick();
-    }
-    c.width = c.height = 0;
-    return best!;
-  }
-
   go.addEventListener('click', async () => {
     if (!files.length) return;
     setBusy(go, true);
@@ -135,7 +100,7 @@ const t = ui[Astro.props.lang].t;
         const d = await decodeImage(f, t.notImg);
         clearTimeout(slow);
         status.hidden = true;
-        const blob = await toJpeg(d.source, d.width, d.height, maxBytes);
+        const { blob } = await encodeFit(d.source, d.width, d.height, { type: 'image/jpeg', maxBytes });
         d.close();
         const name = baseName(f.name) + '.jpg';
         results.push({ name, blob });

@@ -3,8 +3,9 @@
 Free, private PDF tools that run 100% in the browser (no uploads).
 English at `/`, Bahasa Indonesia at `/id/`.
 
-Tools: Compress PDF (Light + Maximum mode, target size, batch, ZIP), Merge, Split,
-PDF to JPG, JPG to PDF, Rotate, Delete pages.
+Tools: Compress PDF (Light + Maximum mode, target size, batch, ZIP), Compress image
+(target size, resize in px or cm), Merge, Split, PDF to JPG, JPG to PDF, HEIC to JPG,
+HEIC to PDF, Rotate, Delete pages.
 
 ## Stack
 - [Astro](https://astro.build) (static output in `dist/`)

@@ -31,7 +31,7 @@ export const GUIDES: Guide[] = [
     published: '2026-12-05',
     updated: '2026-12-05',
     tool: 'compress-pdf',
-    related: ['heic-to-jpg', 'pdf-to-jpg', 'delete-pdf-pages'],
+    related: ['compress-image', 'heic-to-jpg', 'pdf-to-jpg', 'delete-pdf-pages'],
     text: {
       id: {
         title: 'Cara Kompres PDF untuk Daftar CPNS (200KB–800KB) Lewat HP | pdf1mb',
@@ -78,7 +78,7 @@ export const GUIDES: Guide[] = [
 <p>Kalau dokumenmu harus diberi e-Meterai, <strong>kompres dulu, baru bubuhkan e-Meterai</strong>. Mengompres PDF yang sudah ber-e-Meterai bisa merusak tanda tangan digitalnya, sehingga dokumen dianggap tidak sah. Setelah e-Meterai dibubuhkan, jangan ubah file itu lagi.</p>
 
 <h2>Pas foto, swafoto dan KTP dalam JPG</h2>
-<p>Foto biasanya diminta dalam JPG maksimal 200KB. Alat ${a('id', 'heic-to-jpg', 'HEIC ke JPG')} bisa mengubah foto iPhone (HEIC) menjadi JPG sekaligus membatasi ukurannya ke 200KB. Alat ini juga menerima JPG dan PNG biasa, jadi bisa dipakai untuk mengecilkan foto yang sudah JPG. Kalau scan KTP kamu hanya ada dalam bentuk PDF, ubah dulu dengan ${a('id', 'pdf-to-jpg', 'PDF ke JPG')}.</p>
+<p>Foto biasanya diminta dalam JPG maksimal 200KB. Alat ${a('id', 'compress-image', 'Kompres gambar')} bisa mengecilkan foto JPG, PNG atau HEIC dari iPhone ke 200KB, dan mengubah ukurannya kalau diminta, misalnya pas foto 3 × 4 cm. Kalau scan KTP kamu hanya ada dalam bentuk PDF, ubah dulu dengan ${a('id', 'pdf-to-jpg', 'PDF ke JPG')}.</p>
 
 <h2>Tips nama file</h2>
 <p>Pakai nama yang pendek dan jelas, tanpa simbol aneh, misalnya <code>ijazah_budi.pdf</code> atau <code>transkrip_budi.pdf</code>. Nama file yang terlalu panjang atau penuh simbol kadang membuat unggahan gagal.</p>
@@ -131,7 +131,7 @@ export const GUIDES: Guide[] = [
 <p>If a document needs a digital signature, <strong>compress it first and sign it afterwards</strong>. Changing a signed PDF breaks the signature, and the document may no longer be accepted as valid.</p>
 
 <h2>Photos in JPG</h2>
-<p>Passport-style photos are often required as JPG under a size limit. ${a('en', 'heic-to-jpg', 'HEIC to JPG')} converts iPhone photos to JPG and can cap each one at 200KB. It also accepts ordinary JPG and PNG files, so you can use it to shrink a photo that is already a JPG. If a scan only exists as a PDF, convert it with ${a('en', 'pdf-to-jpg', 'PDF to JPG')}.</p>
+<p>Passport-style photos are often required as JPG under a size limit. ${a('en', 'compress-image', 'Compress image')} shrinks JPG, PNG or iPhone HEIC photos to 200KB, and can resize them to an exact size such as 3 × 4 cm. If a scan only exists as a PDF, convert it with ${a('en', 'pdf-to-jpg', 'PDF to JPG')}.</p>
 
 <h2>Keep file names short</h2>
 <p>Use short names without unusual symbols, such as <code>passport_jane_doe.pdf</code>. Very long names or special characters sometimes make uploads fail.</p>
@@ -602,27 +602,28 @@ export const GUIDES: Guide[] = [
   {
     slug: 'reduce-photo-size-for-upload',
     published: '2026-12-05',
-    updated: '2026-12-05',
-    tool: 'heic-to-jpg',
-    related: ['jpg-to-pdf', 'compress-pdf'],
+    updated: '2026-12-22',
+    tool: 'compress-image',
+    related: ['heic-to-jpg', 'jpg-to-pdf', 'compress-pdf'],
     text: {
       id: {
         title: 'Cara Mengecilkan Ukuran Foto KTP dan Ijazah untuk Upload (200KB) | pdf1mb',
         description:
           'Kecilkan foto KTP, ijazah dan pas foto ke 500KB, 200KB atau 100KB supaya diterima formulir online. Gratis, langsung dari HP, foto tidak diunggah.',
         h1: 'Mengecilkan ukuran *foto KTP dan ijazah*',
-        cta: 'Buka alat ubah dan kecilkan foto',
+        cta: 'Buka alat kompres gambar',
         html: `
 <p>Foto dari kamera HP sekarang biasanya 2 sampai 6MB, padahal banyak formulir online hanya menerima foto KTP, ijazah atau pas foto maksimal 200KB atau 500KB. Kabar baiknya, foto dokumen bisa dikecilkan sampai 10 kali lipat tanpa tulisannya jadi tidak terbaca.</p>
 
 <h2>Cara mengecilkan foto ke 200KB</h2>
 <ol>
-<li>Buka ${a('id', 'heic-to-jpg', 'HEIC ke JPG')}. Walaupun namanya HEIC ke JPG, alat ini juga menerima foto <strong>JPG dan PNG biasa</strong>.</li>
+<li>Buka ${a('id', 'compress-image', 'Kompres gambar')}. Alat ini menerima foto <strong>JPG, PNG, WebP</strong> dan HEIC dari iPhone.</li>
 <li>Pilih foto KTP, ijazah atau pas foto. Bisa beberapa sekaligus.</li>
-<li>Di “Ukuran maksimal per foto”, pilih batas yang diminta: <strong>1 MB, 500 KB, 200 KB atau 100 KB</strong>.</li>
-<li>Ketuk “Ubah ke JPG”, lalu unduh tiap foto atau semuanya dalam ZIP.</li>
+<li>Di “Ukuran maksimal per gambar”, pilih batas yang diminta: <strong>1 MB, 500 KB, 200 KB, 100 KB</strong>, atau “Atur sendiri” untuk angka lain.</li>
+<li>Kalau formulir meminta ukuran tertentu, misalnya pas foto <strong>3 × 4 cm</strong>, isi di “Ubah ukuran”.</li>
+<li>Ketuk “Kompres gambar”, lalu unduh tiap foto atau semuanya dalam ZIP.</li>
 </ol>
-<p>pdf1mb menurunkan kualitas JPG sedikit demi sedikit, dan baru mengecilkan resolusi kalau memang perlu, sampai fotonya pas dengan batas. Hasilnya selalu JPG, format yang diterima hampir semua formulir.</p>
+<p>pdf1mb menurunkan kualitas foto sedikit demi sedikit, dan baru mengecilkan resolusi kalau memang perlu, sampai fotonya pas dengan batas. Secara bawaan hasilnya JPG, format yang diterima hampir semua formulir.</p>
 
 <h2>Supaya tetap terbaca setelah dikecilkan</h2>
 <ul>
@@ -649,18 +650,19 @@ export const GUIDES: Guide[] = [
         description:
           'Shrink photos of your ID, passport, certificates or a passport-style picture to 500KB, 200KB or 100KB so online forms accept them. Free, on your phone, no upload.',
         h1: 'Reduce *photo file size* for online forms',
-        cta: 'Open the photo converter',
+        cta: 'Open Compress image',
         html: `
 <p>A photo from a modern phone camera is usually 2 to 6MB, but many online forms only accept an ID photo, a document photo or a passport-style picture under 200KB or 500KB. The good news: a photo of a document can be made ten times smaller and still be perfectly readable.</p>
 
 <h2>How to shrink a photo to 200KB</h2>
 <ol>
-<li>Open ${a('en', 'heic-to-jpg', 'HEIC to JPG')}. Despite the name, it also accepts <strong>ordinary JPG and PNG photos</strong>.</li>
+<li>Open ${a('en', 'compress-image', 'Compress image')}. It accepts <strong>JPG, PNG, WebP</strong> and iPhone HEIC photos.</li>
 <li>Choose your photos. You can pick several at once.</li>
-<li>Under “Maximum size per photo”, pick the limit you need: <strong>1 MB, 500 KB, 200 KB or 100 KB</strong>.</li>
-<li>Tap “Convert to JPG”, then download each photo or all of them as a ZIP.</li>
+<li>Under “Maximum size per image”, pick the limit you need: <strong>1 MB, 500 KB, 200 KB, 100 KB</strong>, or “Custom” for any other number.</li>
+<li>If the form asks for an exact size, such as a <strong>3 × 4 cm</strong> photo, set it under “Resize”.</li>
+<li>Tap “Compress image”, then download each photo or all of them as a ZIP.</li>
 </ol>
-<p>pdf1mb lowers the JPG quality step by step, and only reduces the resolution if needed, until the photo fits. The result is always a JPG, which almost every form accepts.</p>
+<p>pdf1mb lowers the quality step by step, and only reduces the resolution if needed, until the photo fits. By default the result is a JPG, which almost every form accepts.</p>
 
 <h2>Keep it readable</h2>
 <ul>
