@@ -82,7 +82,6 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   </div>
   <Progress id="ci-prog" />
   <p class="hint" id="ci-status" hidden></p>
-  <div class="thumbs" id="ci-out"></div>
   <div id="ci-msg"></div>
 </div>
 
@@ -110,7 +109,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   const list = $('#ci-list');
   const go = $<HTMLButtonElement>('#ci-go');
   const msg = $('#ci-msg');
-  const out = $('#ci-out');
+  const lis: HTMLLIElement[] = [];
   const status = $('#ci-status');
   const wIn = $<HTMLInputElement>('#ci-w');
   const hIn = $<HTMLInputElement>('#ci-h');
@@ -166,15 +165,18 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   );
 
   function render() {
+    list.querySelectorAll('.fi-icon img').forEach((im) => URL.revokeObjectURL((im as HTMLImageElement).src));
     list.innerHTML = '';
+    lis.length = 0;
     files.forEach((f, i) => {
       const li = document.createElement('li');
       li.className = 'file-item';
       const ext = (f.name.match(/\.([^.]+)$/)?.[1] || 'IMG').slice(0, 4).toUpperCase();
       li.innerHTML = `<div class="fi-icon">${esc(ext)}</div><div class="fi-main"><div class="fi-name">${esc(f.name)}</div><div class="fi-meta">${fmtBytes(f.size)}</div></div>
         <div class="fi-actions"><button class="icon-btn" aria-label="${esc(t.remove)}">✕</button></div>`;
-      li.querySelector('button')!.addEventListener('click', () => { files.splice(i, 1); render(); });
+      li.querySelector('.icon-btn')!.addEventListener('click', () => { files.splice(i, 1); resetResults(); msg.innerHTML = ''; render(); });
       list.appendChild(li);
+      lis.push(li);
     });
     go.disabled = files.length === 0;
     $('#ci-clear').hidden = files.length === 0 && results.length === 0;
@@ -183,8 +185,6 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   }
 
   function resetResults() {
-    out.querySelectorAll('img').forEach((im) => URL.revokeObjectURL(im.src));
-    out.innerHTML = '';
     results = [];
     $('#ci-zip').hidden = true;
   }
@@ -239,6 +239,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
 
     setBusy(go, true);
     resetResults();
+    render();
     const bar = progressBar($('#ci-prog'));
     const errors: string[] = [];
     const notes = new Set<string>();
@@ -286,15 +287,23 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
         saved += Math.max(0, f.size - blob.size);
         const name = kept ? f.name : baseName(f.name) + EXT[type];
         results.push({ name, blob });
-        const url = URL.createObjectURL(blob);
-        const el = document.createElement('div');
-        el.className = 'thumb';
-        el.innerHTML = `<div class="tw"><img src="${url}" alt="${esc(name)}" loading="lazy"></div><div class="tn">${esc(name)}<br>${fmtBytes(f.size)} → <strong>${fmtBytes(blob.size)}</strong><br>${ow} × ${oh} px</div><button class="btn btn-sm btn-ok tdl">${esc(t.download)}</button>`;
-        el.querySelector('button')!.addEventListener('click', () => downloadBlob(blob, name));
-        out.appendChild(el);
+        // Show the result in the file's own row under the upload box, like Compress PDF.
+        const li = lis[i];
+        const pct = Math.round((1 - blob.size / f.size) * 100);
+        li.querySelector('.fi-icon')!.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
+        const meta = li.querySelector('.fi-meta')!;
+        meta.className = 'fi-meta ok';
+        meta.innerHTML = `${fmtBytes(f.size)} → <strong>${fmtBytes(blob.size)}</strong>${pct > 0 ? ` (−${pct}% ${esc(t.saved)})` : ''}<br>${ow} × ${oh} px`;
+        const dl = document.createElement('button');
+        dl.className = 'btn btn-sm btn-ok dl';
+        dl.textContent = t.download;
+        dl.addEventListener('click', () => downloadBlob(blob, name));
+        li.querySelector('.fi-actions')!.prepend(dl);
       } catch (e: any) {
         console.error(e);
         errors.push(f.name);
+        const meta = lis[i]?.querySelector('.fi-meta');
+        if (meta) { meta.className = 'fi-meta err'; meta.textContent = t.notImg; }
       }
       await tick();
     }
