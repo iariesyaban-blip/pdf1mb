@@ -308,7 +308,6 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       msg.innerHTML += `<div class="notice ok">${esc(t.done)} · ${results.length} · ${fmtBytes(total)}${saved ? ` (${fmtBytes(saved)} ${esc(t.saved)})` : ''}${extra}</div>`;
     }
     $('#ci-zip').hidden = results.length < 2;
-    if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
     setBusy(go, false);
     $('#ci-clear').hidden = false;
   });

@@ -124,7 +124,6 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML += `<div class="notice ok">${esc(t.done)} · ${results.length} JPG · ${fmtBytes(total)}</div>`;
     }
     $('#h-zip').hidden = results.length < 2;
-    if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
     setBusy(go, false);
     $('#h-clear').hidden = false;
   });
