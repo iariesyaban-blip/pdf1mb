@@ -161,9 +161,10 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${imgs.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="j-dl">${esc(t.download)}</button></div>`;
       $('#j-dl').addEventListener('click', () => downloadBlob(blob, outName));
     } catch (e: any) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(String(e?.message || '').includes(t.notImg) ? e.message : friendlyError(e))}</div>`;
     }
-    bar.hide();
+    bar.finish();
     setBusy(go, false);
   });
 </script>

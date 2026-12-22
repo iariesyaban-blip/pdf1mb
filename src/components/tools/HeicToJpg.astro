@@ -117,8 +117,7 @@ const t = ui[Astro.props.lang].t;
     }
     clearTimeout(slow);
     status.hidden = true;
-    bar.set(1);
-    bar.hide();
+    bar.finish();
     if (errors.length) msg.innerHTML = `<div class="notice err">${esc(errors.join(', '))}: ${esc(t.notImg)}</div>`;
     if (results.length) {
       const total = results.reduce((a, r) => a + r.blob.size, 0);
@@ -136,7 +135,7 @@ const t = ui[Astro.props.lang].t;
     const bar = progressBar($('#h-prog'));
     bar.set(0, t.progZip);
     downloadBlob(await makeZip(results, (f) => bar.set(f, t.progZip)), 'pdf1mb-heic-jpg.zip');
-    bar.hide();
+    bar.finish();
     setBusy(b, false);
   });
 </script>

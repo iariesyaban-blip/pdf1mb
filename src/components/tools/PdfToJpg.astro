@@ -91,9 +91,10 @@ const t = ui[Astro.props.lang].t;
       $('#p-zip').hidden = results.length < 2;
       if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
     } catch (e) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
-    bar.hide();
+    bar.finish();
     setBusy(btn, false);
   });
 
@@ -102,7 +103,7 @@ const t = ui[Astro.props.lang].t;
     setBusy(b, true);
     bar.set(0, t.progZip);
     downloadBlob(await makeZip(results, (f) => bar.set(f, t.progZip)), `${baseName(file!.name)}-jpg.zip`);
-    bar.hide();
+    bar.finish();
     setBusy(b, false);
   });
 </script>

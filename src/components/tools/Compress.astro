@@ -201,8 +201,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       bar.hidden = true;
       refresh();
     }
-    total.set(1);
-    total.hide();
+    total.finish();
     setBusy(go, false);
     refresh();
   });
@@ -212,7 +211,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
     const files = items.filter((i) => i.result).map((i) => ({ name: `${baseName(i.file.name)}-pdf1mb.pdf`, blob: i.result! }));
     total.set(0, t.progZip);
     downloadBlob(await makeZip(files, (f) => total.set(f, t.progZip)), 'pdf1mb-compressed.zip');
-    total.hide();
+    total.finish();
     setBusy(zipBtn, false);
   });
 

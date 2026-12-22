@@ -119,14 +119,24 @@ export function setBusy(btn: HTMLButtonElement, busy: boolean, label?: string) {
 }
 
 /** Let the browser paint (so a progress update shows) before heavy work. */
-export const paint = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+export const paint = () =>
+  new Promise<void>((r) => {
+    // rAF can be paused (hidden tab, some embedded frames), so never wait on it alone.
+    let done = false;
+    const go = () => { if (!done) { done = true; setTimeout(r, 0); } };
+    requestAnimationFrame(go);
+    setTimeout(go, 60);
+  });
 
 export interface ProgressBar {
   /** Show a real percentage (fraction 0..1) with an optional status line. */
   set(fraction: number, text?: string): void;
   /** Show a moving bar when the work can't be counted. */
   wait(text?: string): void;
+  /** Hide at once (on errors or before a fresh start). */
   hide(): void;
+  /** Fill to 100%, keep it in view a moment so fast jobs are still seen, then hide. */
+  finish(text?: string): void;
 }
 
 /** Drive a <Progress> component (or the per-file .progress bar inside `root`). */
@@ -135,10 +145,16 @@ export function progressBar(root: HTMLElement): ProgressBar {
   const txt = root.querySelector('.pbar-text') as HTMLElement | null;
   const pct = root.querySelector('.pbar-pct') as HTMLElement | null;
   let last = 0;
-  return {
+  let timer = 0;
+  let shownAt = 0;
+  const show = () => {
+    clearTimeout(timer);
+    if (root.hidden) { root.hidden = false; shownAt = performance.now(); }
+  };
+  const api: ProgressBar = {
     set(f, text) {
       const p = Math.max(0, Math.min(100, Math.round(f * 100)));
-      root.hidden = false;
+      show();
       root.classList.remove('ind');
       // never jump backwards inside one run
       if (p >= last || p === 0) { fill.style.width = p + '%'; last = p; }
@@ -147,7 +163,7 @@ export function progressBar(root: HTMLElement): ProgressBar {
       if (txt && text !== undefined) txt.textContent = text;
     },
     wait(text) {
-      root.hidden = false;
+      show();
       root.classList.add('ind');
       fill.style.width = '';
       root.removeAttribute('aria-valuenow');
@@ -155,6 +171,7 @@ export function progressBar(root: HTMLElement): ProgressBar {
       if (txt && text !== undefined) txt.textContent = text;
     },
     hide() {
+      clearTimeout(timer);
       root.hidden = true;
       root.classList.remove('ind');
       fill.style.width = '0%';
@@ -162,7 +179,15 @@ export function progressBar(root: HTMLElement): ProgressBar {
       if (txt) txt.textContent = '';
       if (pct) pct.textContent = '';
     },
+    finish(text) {
+      if (root.hidden) return;
+      api.set(1, text ?? T().done);
+      // stay at least ~1.2 s on screen in total, and at least 0.8 s at 100%
+      const wait = Math.max(800, 1200 - (performance.now() - shownAt));
+      timer = window.setTimeout(api.hide, wait);
+    },
   };
+  return api;
 }
 
 /** "Page 3 of 10" style label. */

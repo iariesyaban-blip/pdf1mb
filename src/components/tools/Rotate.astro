@@ -79,9 +79,10 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="r-dl">${esc(t.download)}</button></div>`;
       $('#r-dl').addEventListener('click', () => downloadBlob(blob, name));
     } catch (e) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
-    bar.hide();
+    bar.finish();
     setBusy(btn, false);
   });
 </script>

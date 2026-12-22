@@ -96,9 +96,10 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${out.getPageCount()} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="m-dl">${esc(t.download)}</button></div>`;
       $('#m-dl').addEventListener('click', () => downloadBlob(blob, 'pdf1mb-merged.pdf'));
     } catch (e: any) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(e?.message?.includes(':') ? e.message : friendlyError(e))}</div>`;
     }
-    bar.hide();
+    bar.finish();
     setBusy(go, false);
   });
 </script>
