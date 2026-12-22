@@ -7,6 +7,8 @@ const t = ui[Astro.props.lang].t;
 // Target sizes on the slider, in KB (left = smaller file, right = better quality).
 const STOPS = [100, 200, 300, 500, 750, 1024, 1536, 2048, 3072, 5120];
 const DEFAULT = 5; // 1 MB
+// Quick buttons under the slider (each must be one of STOPS).
+const QUICK = [100, 200, 500, 1024];
 const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(1)} MB`);
 ---
 <div id="compress">
@@ -21,6 +23,11 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       </div>
       <input id="ss" type="range" min="0" max={STOPS.length - 1} step="1" value={DEFAULT} data-stops={JSON.stringify(STOPS)} aria-label={t.targetLabel} style={`--p:${(DEFAULT / (STOPS.length - 1)) * 100}%`} />
       <div class="ss-ends"><span>← {t.sliderSmaller}</span><span>{t.sliderBetter} →</span></div>
+      <div class="seg ss-chips" id="c-quick">
+        {QUICK.map((kb) => (
+          <label><input type="radio" name="cquick" value={STOPS.indexOf(kb)} checked={STOPS.indexOf(kb) === DEFAULT} /><span>{label(kb)}</span></label>
+        ))}
+      </div>
     </div>
     <details class="advanced">
       <summary>
@@ -64,8 +71,10 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
     const i = Number(slider.value);
     $('#ss-val').textContent = fmtKb(STOPS[i]);
     slider.style.setProperty('--p', (i / (STOPS.length - 1)) * 100 + '%');
+    radios('cquick').forEach((r) => (r.checked = Number(r.value) === i));
   };
   slider.addEventListener('input', syncSlider);
+  radios('cquick').forEach((r) => r.addEventListener('change', () => { slider.value = r.value; syncSlider(); }));
   syncSlider();
 
   const targetBytes = () => STOPS[Number(slider.value)] * 1024;
