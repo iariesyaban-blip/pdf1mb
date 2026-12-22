@@ -687,6 +687,90 @@ export const GUIDES: Guide[] = [
     },
   },
 
+  // ------------------------------------------------------------------ Pas foto 3x4 under 200KB
+  {
+    slug: 'passport-photo-3x4-under-200kb',
+    published: '2026-12-22',
+    updated: '2026-12-22',
+    tool: 'compress-image',
+    related: ['heic-to-jpg', 'jpg-to-pdf'],
+    text: {
+      id: {
+        title: 'Cara Membuat Pas Foto 3x4 di Bawah 200KB dari HP | pdf1mb',
+        description:
+          'Ubah foto jadi pas foto 3x4 atau 4x6 cm dengan ukuran file di bawah 200KB atau 100KB untuk daftar CPNS, sekolah dan lamaran kerja. Gratis, langsung dari HP, foto tidak diunggah.',
+        h1: 'Membuat *pas foto 3x4 di bawah 200KB*',
+        cta: 'Buka Kompres gambar',
+        html: `
+<p>Banyak formulir online meminta pas foto dengan dua syarat sekaligus: ukuran cetak tertentu, misalnya <strong>3 × 4 cm</strong> atau <strong>4 × 6 cm</strong>, dan ukuran file maksimal, misalnya <strong>200 KB</strong> atau 100 KB. Keduanya bisa dibereskan sekali jalan langsung dari HP.</p>
+
+<h2>Cara membuat pas foto 3x4 di bawah 200KB</h2>
+<ol>
+<li>Buka ${a('id', 'compress-image', 'Kompres gambar')}.</li>
+<li>Pilih foto kamu. Foto JPG, PNG dan HEIC dari iPhone bisa dipakai.</li>
+<li>Di “Ukuran maksimal per gambar”, pilih <strong>200 KB</strong>, atau batas lain yang diminta formulir.</li>
+<li>Di “Ubah ukuran”, pilih <strong>Sentimeter (cm)</strong>, lalu ketuk tombol <strong>3 × 4 cm</strong>. Untuk ukuran lain, ketuk 2 × 3 atau 4 × 6 cm, atau isi lebar dan tinggi sendiri.</li>
+<li>Biarkan “Potong bagian tengah supaya pas persis” tetap tercentang, supaya wajah tidak gepeng.</li>
+<li>Ketuk “Kompres gambar”, lalu unduh hasilnya.</li>
+</ol>
+<p>Hasilnya JPG berukuran 354 × 472 piksel (3 × 4 cm pada 300 DPI), biasanya jauh di bawah 200 KB.</p>
+
+<h2>Formulir minta ukuran dalam piksel?</h2>
+<p>Pilih <strong>Piksel (px)</strong> lalu isi lebar dan tinggi yang diminta, misalnya 400 × 600. Kalau hanya diminta lebarnya, isi lebar saja supaya proporsi foto tetap.</p>
+
+<h2>Supaya hasilnya rapi</h2>
+<ul>
+<li><strong>Posisikan wajah di tengah foto.</strong> Bagian yang dipotong ada di tepi, jadi wajah yang sudah di tengah tidak ikut terpotong.</li>
+<li><strong>Pakai foto yang terang dan tajam.</strong> Foto buram tidak jadi lebih jelas setelah dikecilkan.</li>
+<li><strong>Ikuti ketentuan di pengumuman resmi,</strong> misalnya warna latar dan pakaian. pdf1mb hanya mengubah ukuran dan berat file, tidak mengganti latar foto.</li>
+<li><strong>Cek hasilnya</strong> sebelum diunggah: buka dan perbesar, pastikan wajah tetap jelas.</li>
+</ul>
+
+<h2>Berapa DPI yang dipilih?</h2>
+<p><strong>300 DPI</strong> adalah pilihan umum untuk foto yang mungkin dicetak. Kalau batas ukurannya sangat kecil, misalnya 50 KB, coba <strong>150 DPI</strong> supaya kualitasnya tidak perlu diturunkan terlalu banyak.</p>
+
+<h2>Aman untuk foto pribadi</h2>
+<p>Semua proses berjalan di browser HP atau laptopmu. Pas foto kamu tidak diunggah ke server mana pun.</p>`,
+      },
+      en: {
+        title: 'How to Make a 3x4 cm Passport-Style Photo Under 200KB | pdf1mb',
+        description:
+          'Turn any photo into a 3x4 or 4x6 cm passport-style photo with a file size under 200KB or 100KB for online applications. Free, on your phone, nothing is uploaded.',
+        h1: 'Make a *3x4 cm photo under 200KB*',
+        cta: 'Open Compress image',
+        html: `
+<p>Many online forms ask for a passport-style photo with two rules at once: a print size such as <strong>3 × 4 cm</strong> or <strong>4 × 6 cm</strong>, and a maximum file size such as <strong>200 KB</strong> or 100 KB. You can meet both in one go, right on your phone.</p>
+
+<h2>How to make a 3x4 cm photo under 200KB</h2>
+<ol>
+<li>Open ${a('en', 'compress-image', 'Compress image')}.</li>
+<li>Choose your photo. JPG, PNG and iPhone HEIC photos all work.</li>
+<li>Under “Maximum size per image”, pick <strong>200 KB</strong>, or whatever limit the form asks for.</li>
+<li>Under “Resize”, choose <strong>Centimetres (cm)</strong> and tap <strong>3 × 4 cm</strong>. For other sizes tap 2 × 3 or 4 × 6 cm, or type your own width and height.</li>
+<li>Keep “Crop the centre to fit the size exactly” ticked so the face is not stretched.</li>
+<li>Tap “Compress image” and download the result.</li>
+</ol>
+<p>You get a JPG of 354 × 472 pixels (3 × 4 cm at 300 DPI), usually well under 200 KB.</p>
+
+<h2>The form asks for pixels?</h2>
+<p>Choose <strong>Pixels (px)</strong> and type the width and height it asks for, for example 400 × 600. If only the width is given, fill in the width alone to keep the proportions.</p>
+
+<h2>Tips for a clean result</h2>
+<ul>
+<li><strong>Keep your face in the middle of the photo.</strong> Cropping takes away the edges, so a centred face stays in.</li>
+<li><strong>Use a bright, sharp photo.</strong> A blurry photo does not get clearer when it is made smaller.</li>
+<li><strong>Follow the official requirements,</strong> such as background colour and clothing. pdf1mb only changes the size and file weight; it does not change the background.</li>
+<li><strong>Check the result</strong> before uploading: open it and zoom in to make sure the face is clear.</li>
+</ul>
+
+<h2>Which DPI should I pick?</h2>
+<p><strong>300 DPI</strong> is the usual choice for photos that may be printed. If the size limit is very small, such as 50 KB, try <strong>150 DPI</strong> so the quality does not have to drop as much.</p>
+
+<h2>Safe for personal photos</h2>
+<p>Everything runs in the browser on your phone or computer. Your photo is never uploaded to any server.</p>`,
+      },
+    },
+  },
   // ------------------------------------------------------------------ PDF to JPG for chat apps
   {
     slug: 'pdf-to-jpg-for-whatsapp',
