@@ -43,7 +43,16 @@ export async function decodeImage(f: File, notImg: string): Promise<Decoded> {
     }
   } catch {}
   URL.revokeObjectURL(url);
-  if (!(await looksLikeHeic(f))) throw new Error(notImg);
+  if (!(await looksLikeHeic(f))) {
+    // Some phones hand over photos the <img> path can't read (large or unusual JPEGs,
+    // files with an empty type): createImageBitmap reads the bytes directly.
+    try {
+      const bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+      return { source: bmp, width: bmp.width, height: bmp.height, close: () => bmp.close() };
+    } catch {
+      throw new Error(notImg);
+    }
+  }
   const { heicTo } = await preloadHeic();
   let bmp: ImageBitmap;
   try {
