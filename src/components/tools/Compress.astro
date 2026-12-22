@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import Icon from '../Icon.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
@@ -48,11 +49,12 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
     <button class="btn btn-ok" id="c-zip" hidden>{t.downloadAll}</button>
     <button class="btn btn-ghost" id="c-clear" hidden>{t.clear}</button>
   </div>
+  <Progress id="c-prog" />
   <div id="c-msg"></div>
 </div>
 
 <script>
-  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy } from '../../lib/common';
+  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy, progressBar, stepLabel, paint } from '../../lib/common';
 
   interface Item { file: File; el: HTMLElement; result?: Blob; status: 'new' | 'busy' | 'done' | 'err' }
   const t = T();
@@ -62,6 +64,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   const zipBtn = $<HTMLButtonElement>('#c-zip');
   const clearBtn = $<HTMLButtonElement>('#c-clear');
   const msg = $('#c-msg');
+  const total = progressBar($('#c-prog'));
 
   const radios = (name: string) => Array.from(document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`));
   const slider = $<HTMLInputElement>('#ss');
@@ -121,8 +124,12 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
     setBusy(go, true);
     msg.innerHTML = '';
     const { compressLight, compressMax } = await import('../../lib/compress');
-    for (const it of items) {
+    const queue = items.filter((i) => i.status !== 'busy');
+    for (let qi = 0; qi < queue.length; qi++) {
+      const it = queue[qi];
       if (it.status === 'busy') continue;
+      const step = `${queue.length > 1 ? stepLabel(t.progFile, qi + 1, queue.length) + ' · ' : ''}${it.file.name}`;
+      total.set(qi / queue.length, step);
       it.status = 'busy';
       it.result = undefined;
       it.el.querySelector('.dl')?.remove();
@@ -130,7 +137,18 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       const fill = bar.querySelector('i') as HTMLElement;
       bar.hidden = false;
       fill.style.width = '0%';
-      setMeta(it, `${fmtBytes(it.file.size)} · ${esc(t.processing)}`);
+      setMeta(it, `${fmtBytes(it.file.size)} · ${esc(t.processing)} <span class="fi-pct">0%</span>`);
+      const pctEl = it.el.querySelector('.fi-pct') as HTMLElement;
+      let best = 0;
+      const show = (f: number) => {
+        const p = Math.round(f * 100);
+        if (p < best) return; // stay put when a second pass starts
+        best = p;
+        fill.style.width = p + '%';
+        pctEl.textContent = p + '%';
+        total.set((qi + f) / queue.length, step);
+      };
+      await paint();
       try {
         const orig = it.file.size;
         const head = new Uint8Array(await it.file.slice(0, 1024).arrayBuffer());
@@ -143,7 +161,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
           note = t.already;
         } else {
           const buf = await it.file.arrayBuffer();
-          const prog = (lo: number, hi: number) => (f: number) => { fill.style.width = Math.round((lo + f * (hi - lo)) * 100) + '%'; };
+          const prog = (lo: number, hi: number) => (f: number) => show(lo + f * (hi - lo));
           let r: { bytes: Uint8Array; reached: boolean };
           if (m === 'light') r = await compressLight(buf, target, prog(0, 1));
           else if (m === 'max') r = await compressMax(buf, target, prog(0, 1));
@@ -183,6 +201,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
       bar.hidden = true;
       refresh();
     }
+    total.finish();
     setBusy(go, false);
     refresh();
   });
@@ -190,7 +209,9 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
   zipBtn.addEventListener('click', async () => {
     setBusy(zipBtn, true);
     const files = items.filter((i) => i.result).map((i) => ({ name: `${baseName(i.file.name)}-pdf1mb.pdf`, blob: i.result! }));
-    downloadBlob(await makeZip(files), 'pdf1mb-compressed.zip');
+    total.set(0, t.progZip);
+    downloadBlob(await makeZip(files, (f) => total.set(f, t.progZip)), 'pdf1mb-compressed.zip');
+    total.finish();
     setBusy(zipBtn, false);
   });
 

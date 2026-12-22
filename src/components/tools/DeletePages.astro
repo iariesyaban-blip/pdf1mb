@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
@@ -11,16 +12,18 @@ const t = ui[Astro.props.lang].t;
     <p class="hint">{t.delHint} <strong id="d-count">0</strong> {t.delCount}.</p>
     <div class="thumbs" id="d-thumbs"></div>
     <div class="actions"><button class="btn" id="d-go" disabled>{t.delete}</button></div>
+    <Progress id="d-prog" />
   </div>
   <div id="d-msg"></div>
 </div>
 
 <script>
-  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
+  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes, progressBar, paint } from '../../lib/common';
   import { singlePdfTool } from '../../lib/single-pdf';
   import { appendPages, pruneUnreachable } from '../../lib/pagecopy';
 
   const t = T();
+  const bar = progressBar($('#d-prog'));
   const del = new Set<number>();
   const update = () => {
     $('#d-count').textContent = String(del.size);
@@ -28,7 +31,7 @@ const t = ui[Astro.props.lang].t;
   };
 
   const tool = singlePdfTool({
-    zone: '#dz', work: '#d-work', thumbs: '#d-thumbs', info: '#d-info', msg: '#d-msg',
+    zone: '#dz', work: '#d-work', thumbs: '#d-thumbs', info: '#d-info', msg: '#d-msg', bar,
     onThumbClick: (i, el) => {
       if (del.has(i)) del.delete(i); else del.add(i);
       el.classList.toggle('del', del.has(i));
@@ -45,6 +48,8 @@ const t = ui[Astro.props.lang].t;
     if (del.size >= cur.count) { msg.innerHTML = `<div class="notice err">${esc(t.delAll)}</div>`; return; }
     const btn = $<HTMLButtonElement>('#d-go');
     setBusy(btn, true);
+    bar.wait(t.progSaving);
+    await paint();
     try {
       const { PDFDocument } = await import('pdf-lib');
       const doc = await PDFDocument.create();
@@ -57,8 +62,10 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${keep.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="d-dl">${esc(t.download)}</button></div>`;
       $('#d-dl').addEventListener('click', () => downloadBlob(blob, name));
     } catch (e) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
+    bar.finish();
     setBusy(btn, false);
   });
 </script>

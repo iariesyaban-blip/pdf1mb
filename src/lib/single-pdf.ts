@@ -1,5 +1,5 @@
 // Shared loader for tools that work on one PDF with page thumbnails.
-import { $, T, esc, fmtBytes, isPdfFile, setupDropzone, friendlyError, loadPdfLib } from './common';
+import { $, T, esc, fmtBytes, isPdfFile, setupDropzone, friendlyError, loadPdfLib, paint, type ProgressBar } from './common';
 import { openPdf } from './pdfjs';
 import { renderThumbs, type ThumbGrid } from './thumbs';
 import type { PDFDocument } from 'pdf-lib';
@@ -19,6 +19,7 @@ export function singlePdfTool(opts: {
   thumbs: string;
   info: string;
   msg: string;
+  bar?: ProgressBar; // shown while the file is read
   onThumbClick?: (i: number, el: HTMLElement) => void;
   onLoad: (l: Loaded) => void;
   onReset?: () => void;
@@ -37,6 +38,8 @@ export function singlePdfTool(opts: {
     if (current) { current.grid.destroy(); current.view.destroy(); current = null; }
     $(opts.info).innerHTML = `<span class="spinner"></span> ${esc(t.loading)}`;
     work.hidden = false;
+    opts.bar?.wait(t.progReading);
+    await paint();
     try {
       const bytes = await file.arrayBuffer();
       const lib = await loadPdfLib(bytes);
@@ -50,6 +53,7 @@ export function singlePdfTool(opts: {
       work.hidden = true;
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
+    opts.bar?.hide();
   }
   setupDropzone(zone, load);
   return { get: () => current };

@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
@@ -16,15 +17,17 @@ const t = ui[Astro.props.lang].t;
     </div>
     <div class="thumbs" id="r-thumbs"></div>
     <div class="actions"><button class="btn" id="r-go">{t.apply}</button></div>
+    <Progress id="r-prog" />
   </div>
   <div id="r-msg"></div>
 </div>
 
 <script>
-  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
+  import { $, T, esc, baseName, downloadBlob, pdfBlob, friendlyError, setBusy, fmtBytes, progressBar, paint } from '../../lib/common';
   import { singlePdfTool } from '../../lib/single-pdf';
 
   const t = T();
+  const bar = progressBar($('#r-prog'));
   let rot: number[] = [];
 
   function show(i: number) {
@@ -40,7 +43,7 @@ const t = ui[Astro.props.lang].t;
   const showAll = () => rot.forEach((_, i) => show(i));
 
   const tool = singlePdfTool({
-    zone: '#rz', work: '#r-work', thumbs: '#r-thumbs', info: '#r-info', msg: '#r-msg',
+    zone: '#rz', work: '#r-work', thumbs: '#r-thumbs', info: '#r-info', msg: '#r-msg', bar,
     onThumbClick: (i) => { rot[i] += 90; show(i); },
     onLoad: (l) => {
       rot = new Array(l.count).fill(0);
@@ -61,6 +64,8 @@ const t = ui[Astro.props.lang].t;
     const msg = $('#r-msg');
     setBusy(btn, true);
     msg.innerHTML = '';
+    bar.wait(t.progSaving);
+    await paint();
     try {
       const { PDFDocument, degrees } = await import('pdf-lib');
       const doc = await PDFDocument.load(cur.bytes, { updateMetadata: false });
@@ -74,8 +79,10 @@ const t = ui[Astro.props.lang].t;
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="r-dl">${esc(t.download)}</button></div>`;
       $('#r-dl').addEventListener('click', () => downloadBlob(blob, name));
     } catch (e) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
+    bar.finish();
     setBusy(btn, false);
   });
 </script>

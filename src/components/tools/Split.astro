@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
@@ -24,22 +25,24 @@ const t = ui[Astro.props.lang].t;
       <p class="hint" id="s-sel-hint" hidden>{t.selectHint}</p>
     </div>
     <div class="actions"><button class="btn" id="s-go">{t.split}</button></div>
+    <Progress id="s-prog" />
     <div class="thumbs" id="s-thumbs"></div>
   </div>
   <div id="s-msg"></div>
 </div>
 
 <script>
-  import { $, T, esc, baseName, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy, fmtBytes } from '../../lib/common';
+  import { $, T, esc, baseName, downloadBlob, makeZip, pdfBlob, friendlyError, setBusy, fmtBytes, progressBar, stepLabel, paint } from '../../lib/common';
   import { singlePdfTool } from '../../lib/single-pdf';
   import { appendPages, pruneUnreachable } from '../../lib/pagecopy';
 
   const t = T();
+  const bar = progressBar($('#s-prog'));
   const selected = new Set<number>();
   const mode = () => (document.querySelector('input[name=smode]:checked') as HTMLInputElement).value;
 
   const tool = singlePdfTool({
-    zone: '#sz', work: '#s-work', thumbs: '#s-thumbs', info: '#s-info', msg: '#s-msg',
+    zone: '#sz', work: '#s-work', thumbs: '#s-thumbs', info: '#s-info', msg: '#s-msg', bar,
     onThumbClick: (i, el) => {
       if (mode() !== 'select') {
         (document.querySelector('input[name=smode][value=select]') as HTMLInputElement).checked = true;
@@ -97,7 +100,11 @@ const t = ui[Astro.props.lang].t;
       const { PDFDocument } = await import('pdf-lib');
       const base = baseName(cur.file.name);
       const outs: { name: string; blob: Blob }[] = [];
-      for (const g of groups) {
+      const zipShare = groups.length > 1 ? 0.1 : 0;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        bar.set((gi / groups.length) * (1 - zipShare), stepLabel(t.progPart, gi + 1, groups.length));
+        await paint();
         const doc = await PDFDocument.create();
         await appendPages(doc, cur.lib, g);
         pruneUnreachable(doc);
@@ -107,13 +114,16 @@ const t = ui[Astro.props.lang].t;
         const name = m === 'select' ? `${base}-pages.pdf` : `${base}-${m === 'all' ? 'page-' : ''}${label}.pdf`;
         outs.push({ name, blob: pdfBlob(await doc.save({ useObjectStreams: true })) });
       }
-      const result = outs.length === 1 ? outs[0] : { name: `${base}-split.zip`, blob: await makeZip(outs) };
+      const result = outs.length === 1 ? outs[0] : { name: `${base}-split.zip`, blob: await makeZip(outs, (f) => bar.set(0.9 + f * 0.1, t.progZip)) };
+      bar.set(1);
       downloadBlob(result.blob, result.name);
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${outs.length} PDF · ${fmtBytes(result.blob.size)} <button class="btn btn-sm btn-ok" id="s-dl">${esc(t.download)}</button></div>`;
       $('#s-dl').addEventListener('click', () => downloadBlob(result.blob, result.name));
     } catch (e) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
+    bar.finish();
     setBusy(btn, false);
   });
 </script>

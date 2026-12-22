@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang; heic?: boolean }
 const { heic = false } = Astro.props;
@@ -39,12 +40,13 @@ const t = ui[Astro.props.lang].t;
     <button class="btn" id="j-go" disabled>{t.toPdf}</button>
     <button class="btn btn-ghost" id="j-clear" hidden>{t.clear}</button>
   </div>
+  <Progress id="j-prog" />
   <div id="j-msg"></div>
 </div>
 
 <script>
   import { decodeImage, isHeicName, preloadHeic } from '../../lib/heic';
-  import { $, T, esc, fmtBytes, isImageFile, setupDropzone, downloadBlob, pdfBlob, friendlyError, setBusy, canvasToBlob, tick } from '../../lib/common';
+  import { $, T, esc, fmtBytes, isImageFile, setupDropzone, downloadBlob, pdfBlob, friendlyError, setBusy, canvasToBlob, tick, progressBar, stepLabel, paint } from '../../lib/common';
 
   const t = T();
   interface Img { file: File; url: string }
@@ -52,6 +54,7 @@ const t = ui[Astro.props.lang].t;
   const list = $('#j-list');
   const go = $<HTMLButtonElement>('#j-go');
   const msg = $('#j-msg');
+  const bar = progressBar($('#j-prog'));
   const val = (n: string) => (document.querySelector(`input[name=${n}]:checked`) as HTMLInputElement).value;
 
   document.querySelectorAll('input[name=psize]').forEach((r) =>
@@ -109,7 +112,10 @@ const t = ui[Astro.props.lang].t;
       const psize = val('psize');
       const margin = Number(val('margin'));
       const orient = val('orient');
-      for (const im of imgs) {
+      for (let ii = 0; ii < imgs.length; ii++) {
+        const im = imgs[ii];
+        bar.set((ii / imgs.length) * 0.9, `${stepLabel(t.progImage, ii + 1, imgs.length)} · ${im.file.name}`);
+        await paint();
         // Draw through a canvas: applies phone-photo (EXIF) rotation and
         // converts PNG/WebP to JPEG so the PDF stays small.
         let el;
@@ -146,14 +152,19 @@ const t = ui[Astro.props.lang].t;
         page.drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
         await tick();
       }
+      bar.set(0.92, t.progSaving);
+      await paint();
       const blob = pdfBlob(await doc.save({ useObjectStreams: true }));
+      bar.set(1);
       const outName = $('#j2p').dataset.heic ? `pdf1mb-${t.heicPdfName}.pdf` : 'pdf1mb-images.pdf';
       downloadBlob(blob, outName);
       msg.innerHTML = `<div class="notice ok">${esc(t.done)} · ${imgs.length} ${esc(t.pages)} · ${fmtBytes(blob.size)} <button class="btn btn-sm btn-ok" id="j-dl">${esc(t.download)}</button></div>`;
       $('#j-dl').addEventListener('click', () => downloadBlob(blob, outName));
     } catch (e: any) {
+      bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(String(e?.message || '').includes(t.notImg) ? e.message : friendlyError(e))}</div>`;
     }
+    bar.finish();
     setBusy(go, false);
   });
 </script>
