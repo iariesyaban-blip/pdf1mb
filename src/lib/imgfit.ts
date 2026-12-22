@@ -2,6 +2,8 @@
 // until it fits a size limit. Used by HEIC to JPG and Compress image.
 import { canvasToBlob, tick } from './common';
 
+const MAX_AREA = 16_000_000;
+
 export type OutType = 'image/jpeg' | 'image/webp' | 'image/png';
 
 export interface FitOptions {
@@ -39,7 +41,8 @@ export async function encodeFit(src: CanvasImageSource, w: number, h: number, o:
   const crop = o.crop;
   const lossy = o.type !== 'image/png';
   const topQ = o.type === 'image/webp' ? 0.9 : 0.92;
-  let scale = Math.min(1, (o.maxSide || 8000) / Math.max(w, h));
+  // Phones refuse very large canvases (toBlob gives nothing), so stay under about 16 megapixels.
+  let scale = Math.min(1, (o.maxSide || 8000) / Math.max(w, h), Math.sqrt(MAX_AREA / (w * h)));
   let best: Blob | null = null;
   let fits = false;
   for (let round = 0; round < 8; round++) {
@@ -54,7 +57,15 @@ export async function encodeFit(src: CanvasImageSource, w: number, h: number, o:
     ctx.imageSmoothingQuality = 'high';
     if (crop) ctx.drawImage(src, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, c.width, c.height);
     else ctx.drawImage(src, 0, 0, c.width, c.height);
-    const top = await canvasToBlob(c, o.type, lossy ? topQ : undefined);
+    let top: Blob;
+    try {
+      top = await canvasToBlob(c, o.type, lossy ? topQ : undefined);
+    } catch (e) {
+      // Out of canvas memory: try again smaller.
+      if (c.width * c.height < 1_000_000) throw e;
+      scale *= 0.7;
+      continue;
+    }
     if (!o.maxBytes || top.size <= o.maxBytes) { best = top; fits = true; break; }
     let smallest = top;
     if (lossy) {
@@ -76,7 +87,8 @@ export async function encodeFit(src: CanvasImageSource, w: number, h: number, o:
     scale *= Math.max(0.5, Math.min(0.9, Math.sqrt(o.maxBytes / smallest.size) * 0.95));
     await tick();
   }
-  const out = { blob: best!, width: c.width, height: c.height, fits };
+  if (!best) throw new Error('encode failed');
+  const out = { blob: best, width: c.width, height: c.height, fits };
   c.width = c.height = 0;
   return out;
 }
