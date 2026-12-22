@@ -358,6 +358,15 @@ h1 em, .hero .h1 em { font-style: normal; background: var(--grad-text); -webkit-
 #ss::-webkit-slider-thumb, .ss-range::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-strong); box-shadow: 0 3px 10px rgb(11 31 77 / .35); }
 #ss::-moz-range-thumb, .ss-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-strong); box-shadow: 0 3px 10px rgb(11 31 77 / .35); }
 .ss-chips { margin-top: 12px; }
+.ss-val { white-space: nowrap; }
+.ss-val.ss-text { font-size: 1.3rem; }
+@media (max-width: 560px) {
+  /* Phones: quick size buttons as an even grid; a 5th button (No limit) gets its own full row */
+  .ss-head { align-items: center; }
+  .ss-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ss-chips label:nth-child(5) { grid-column: 1 / -1; }
+  .ss-chips span { display: block; text-align: center; padding: 8px 4px; }
+}
 .ss-off .ss-range { opacity: .45; }
 .ss-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; }
 /* Advanced settings: modern collapsible with rotating chevron */
