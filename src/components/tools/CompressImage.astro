@@ -136,6 +136,7 @@ const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(
     if (fromSlider) sizeRadios().forEach((r) => (r.checked = Number(r.value) === SIZE_STOPS[i]));
     const kb = limitKb();
     $('#ci-ss-val').textContent = kb ? fmtKb(kb) : t.imgNoLimit;
+    $('#ci-ss-val').classList.toggle('ss-text', !kb);
     $('#ci-size').classList.toggle('ss-off', !kb);
     sizeSlider.style.setProperty('--p', (i / (SIZE_STOPS.length - 1)) * 100 + '%');
   }
