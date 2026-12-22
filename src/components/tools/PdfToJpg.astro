@@ -89,7 +89,6 @@ const t = ui[Astro.props.lang].t;
       bar.set(1);
       await doc.destroy();
       $('#p-zip').hidden = results.length < 2;
-      if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
     } catch (e) {
       bar.hide();
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
