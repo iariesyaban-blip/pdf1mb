@@ -231,6 +231,16 @@ h1 em, .hero .h1 em { font-style: normal; background: var(--grad-text); -webkit-
 .icon-btn:disabled { opacity: .35; cursor: default; }
 .progress { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 6px; }
 .progress > i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .2s; }
+.pbar { margin-top: 14px; }
+.pbar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+.pbar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbar-pct { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); flex: none; }
+.pbar .progress { height: 8px; }
+.pbar.ind .progress > i, .progress.ind > i { width: 40%; animation: pbar-slide 1.2s ease-in-out infinite; }
+@keyframes pbar-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pbar.ind .progress > i, .progress.ind > i { width: 100%; animation: none; opacity: .5; }
+}
 
 .notice { padding: 10px 14px; border-radius: 10px; margin-top: 12px; font-size: 0.95rem; }
 .notice.err { background: var(--danger-soft); color: var(--danger); }

@@ -1,0 +1,8 @@
+---
+// Progress bar with a status line and a percentage. Driven by progressBar() in lib/common.ts.
+interface Props { id: string }
+---
+<div class="pbar" id={Astro.props.id} role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden>
+  <div class="pbar-top"><span class="pbar-text"></span><span class="pbar-pct"></span></div>
+  <div class="progress"><i></i></div>
+</div>

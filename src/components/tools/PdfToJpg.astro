@@ -1,5 +1,6 @@
 ---
 import Dropzone from './Dropzone.astro';
+import Progress from './Progress.astro';
 import { ui, type Lang } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
@@ -22,20 +23,21 @@ const t = ui[Astro.props.lang].t;
       <button class="btn" id="p-go">{t.toJpg}</button>
       <button class="btn btn-ok" id="p-zip" hidden>{t.downloadAll}</button>
     </div>
-    <div class="progress" id="p-prog" hidden><i></i></div>
+    <Progress id="p-prog" />
     <div class="thumbs" id="p-out"></div>
   </div>
   <div id="p-msg"></div>
 </div>
 
 <script>
-  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, friendlyError, setBusy, canvasToBlob, tick } from '../../lib/common';
+  import { $, T, esc, fmtBytes, baseName, isPdfFile, setupDropzone, downloadBlob, makeZip, friendlyError, setBusy, canvasToBlob, tick, progressBar, stepLabel, paint } from '../../lib/common';
   import { openPdf, renderPage } from '../../lib/pdfjs';
 
   const t = T();
   let file: File | null = null;
   let results: { name: string; blob: Blob }[] = [];
   const msg = $('#p-msg');
+  const bar = progressBar($('#p-prog'));
 
   setupDropzone($('#pz'), (fs) => {
     const f = fs[0];
@@ -61,14 +63,14 @@ const t = ui[Astro.props.lang].t;
     out.innerHTML = '';
     results = [];
     $('#p-zip').hidden = true;
-    const prog = $('#p-prog');
-    const fill = prog.querySelector('i') as HTMLElement;
-    prog.hidden = false;
+    bar.wait(t.progReading);
+    await paint();
     try {
       const doc = await openPdf(await file.arrayBuffer());
       const base = baseName(file.name);
       for (let i = 1; i <= doc.numPages; i++) {
-        fill.style.width = Math.round(((i - 1) / doc.numPages) * 100) + '%';
+        bar.set((i - 1) / doc.numPages, stepLabel(t.page, i, doc.numPages));
+        await paint();
         const page = await doc.getPage(i);
         const canvas = await renderPage(page, dpi / 72, 36_000_000);
         const blob = await canvasToBlob(canvas, 'image/jpeg', 0.9);
@@ -84,20 +86,23 @@ const t = ui[Astro.props.lang].t;
         out.appendChild(el);
         await tick();
       }
+      bar.set(1);
       await doc.destroy();
       $('#p-zip').hidden = results.length < 2;
       if (results.length === 1) downloadBlob(results[0].blob, results[0].name);
     } catch (e) {
       msg.innerHTML = `<div class="notice err">${esc(friendlyError(e))}</div>`;
     }
-    prog.hidden = true;
+    bar.hide();
     setBusy(btn, false);
   });
 
   $('#p-zip').addEventListener('click', async () => {
     const b = $<HTMLButtonElement>('#p-zip');
     setBusy(b, true);
-    downloadBlob(await makeZip(results), `${baseName(file!.name)}-jpg.zip`);
+    bar.set(0, t.progZip);
+    downloadBlob(await makeZip(results, (f) => bar.set(f, t.progZip)), `${baseName(file!.name)}-jpg.zip`);
+    bar.hide();
     setBusy(b, false);
   });
 </script>

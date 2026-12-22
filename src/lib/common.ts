@@ -59,7 +59,7 @@ export function downloadBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export async function makeZip(files: { name: string; blob: Blob }[]): Promise<Blob> {
+export async function makeZip(files: { name: string; blob: Blob }[], onProgress?: (fraction: number) => void): Promise<Blob> {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const used = new Set<string>();
@@ -70,7 +70,7 @@ export async function makeZip(files: { name: string; blob: Blob }[]): Promise<Bl
     used.add(n);
     zip.file(n, f.blob);
   }
-  return zip.generateAsync({ type: 'blob', compression: 'STORE' });
+  return zip.generateAsync({ type: 'blob', compression: 'STORE' }, onProgress ? (m) => onProgress(m.percent / 100) : undefined);
 }
 
 export const pdfBlob = (bytes: Uint8Array) => new Blob([bytes], { type: 'application/pdf' });
@@ -117,3 +117,53 @@ export function setBusy(btn: HTMLButtonElement, busy: boolean, label?: string) {
     btn.disabled = false;
   }
 }
+
+/** Let the browser paint (so a progress update shows) before heavy work. */
+export const paint = () => new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+export interface ProgressBar {
+  /** Show a real percentage (fraction 0..1) with an optional status line. */
+  set(fraction: number, text?: string): void;
+  /** Show a moving bar when the work can't be counted. */
+  wait(text?: string): void;
+  hide(): void;
+}
+
+/** Drive a <Progress> component (or the per-file .progress bar inside `root`). */
+export function progressBar(root: HTMLElement): ProgressBar {
+  const fill = root.querySelector('.progress > i, :scope > i') as HTMLElement;
+  const txt = root.querySelector('.pbar-text') as HTMLElement | null;
+  const pct = root.querySelector('.pbar-pct') as HTMLElement | null;
+  let last = 0;
+  return {
+    set(f, text) {
+      const p = Math.max(0, Math.min(100, Math.round(f * 100)));
+      root.hidden = false;
+      root.classList.remove('ind');
+      // never jump backwards inside one run
+      if (p >= last || p === 0) { fill.style.width = p + '%'; last = p; }
+      root.setAttribute('aria-valuenow', String(last));
+      if (pct) pct.textContent = last + '%';
+      if (txt && text !== undefined) txt.textContent = text;
+    },
+    wait(text) {
+      root.hidden = false;
+      root.classList.add('ind');
+      fill.style.width = '';
+      root.removeAttribute('aria-valuenow');
+      if (pct) pct.textContent = '';
+      if (txt && text !== undefined) txt.textContent = text;
+    },
+    hide() {
+      root.hidden = true;
+      root.classList.remove('ind');
+      fill.style.width = '0%';
+      last = 0;
+      if (txt) txt.textContent = '';
+      if (pct) pct.textContent = '';
+    },
+  };
+}
+
+/** "Page 3 of 10" style label. */
+export const stepLabel = (what: string, i: number, n: number) => `${what} ${i} ${T().of} ${n}`;
