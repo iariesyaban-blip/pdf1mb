@@ -619,7 +619,7 @@ export const GUIDES: Guide[] = [
 <ol>
 <li>Buka ${a('id', 'compress-image', 'Kompres gambar')}. Alat ini menerima foto <strong>JPG, PNG, WebP</strong> dan HEIC dari iPhone.</li>
 <li>Pilih foto KTP, ijazah atau pas foto. Bisa beberapa sekaligus.</li>
-<li>Di “Ukuran maksimal per gambar”, pilih batas yang diminta: <strong>1 MB, 500 KB, 200 KB, 100 KB</strong>, atau “Atur sendiri” untuk angka lain.</li>
+<li>Di “Ukuran maksimal per gambar”, pilih batas yang diminta: <strong>1 MB, 500 KB, 200 KB atau 100 KB</strong>, atau geser slider untuk ukuran lain.</li>
 <li>Kalau formulir meminta ukuran tertentu, misalnya pas foto <strong>3 × 4 cm</strong>, isi di “Ubah ukuran”.</li>
 <li>Ketuk “Kompres gambar”, lalu unduh tiap foto atau semuanya dalam ZIP.</li>
 </ol>
@@ -658,7 +658,7 @@ export const GUIDES: Guide[] = [
 <ol>
 <li>Open ${a('en', 'compress-image', 'Compress image')}. It accepts <strong>JPG, PNG, WebP</strong> and iPhone HEIC photos.</li>
 <li>Choose your photos. You can pick several at once.</li>
-<li>Under “Maximum size per image”, pick the limit you need: <strong>1 MB, 500 KB, 200 KB, 100 KB</strong>, or “Custom” for any other number.</li>
+<li>Under “Maximum size per image”, pick the limit you need: <strong>1 MB, 500 KB, 200 KB or 100 KB</strong>, or move the slider for any other size.</li>
 <li>If the form asks for an exact size, such as a <strong>3 × 4 cm</strong> photo, set it under “Resize”.</li>
 <li>Tap “Compress image”, then download each photo or all of them as a ZIP.</li>
 </ol>

@@ -5,25 +5,29 @@ interface Props { lang: Lang }
 const t = ui[Astro.props.lang].t;
 // Common photo sizes in cm (width × height), e.g. Indonesian pas foto.
 const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
+// Size limits on the slider, in KB (left = smaller file), and the quick buttons under it.
+const SIZE_STOPS = [20, 30, 50, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1024, 1536, 2048, 3072, 5120];
+const SIZE_DEFAULT = 6; // 200 KB
+const QUICK = [100, 200, 500, 1024];
+const label = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(1)} MB`);
 ---
 <div id="cimg">
   <Dropzone id="ciz" label={t.dropImgAll} accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,.heic,.heif,image/*" btn={t.choose} />
   <ul class="file-list" id="ci-list"></ul>
 
   <div class="options" id="ci-opts" hidden>
-    <div>
-      <span class="opt-label">{t.imgMaxSize}</span>
-      <div class="seg">
-        <label><input type="radio" name="cisize" value="0" /><span>{t.imgNoLimit}</span></label>
-        <label><input type="radio" name="cisize" value="1024" /><span>1 MB</span></label>
-        <label><input type="radio" name="cisize" value="500" /><span>500 KB</span></label>
-        <label><input type="radio" name="cisize" value="200" checked /><span>200 KB</span></label>
-        <label><input type="radio" name="cisize" value="100" /><span>100 KB</span></label>
-        <label><input type="radio" name="cisize" value="custom" /><span>{t.custom}</span></label>
+    <div class="size-slider" id="ci-size">
+      <div class="ss-head">
+        <span class="opt-label">{t.imgMaxSize}</span>
+        <output id="ci-ss-val" class="ss-val">{label(SIZE_STOPS[SIZE_DEFAULT])}</output>
       </div>
-      <div class="ci-row" id="ci-custom" hidden>
-        <input class="input ci-num" id="ci-kb" type="number" min="10" max="50000" step="1" inputmode="numeric" placeholder="300" aria-label={t.customKb} />
-        <span>KB</span>
+      <input id="ci-ss" class="ss-range" type="range" min="0" max={SIZE_STOPS.length - 1} step="1" value={SIZE_DEFAULT} data-stops={JSON.stringify(SIZE_STOPS)} aria-label={t.imgMaxSize} style={`--p:${(SIZE_DEFAULT / (SIZE_STOPS.length - 1)) * 100}%`} />
+      <div class="ss-ends"><span>← {t.sliderSmaller}</span><span>{t.sliderBetter} →</span></div>
+      <div class="seg ss-chips">
+        {QUICK.map((kb) => (
+          <label><input type="radio" name="cisize" value={kb} checked={kb === SIZE_STOPS[SIZE_DEFAULT]} /><span>{label(kb)}</span></label>
+        ))}
+        <label><input type="radio" name="cisize" value="0" /><span>{t.imgNoLimit}</span></label>
       </div>
     </div>
 
@@ -110,7 +114,7 @@ const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
   const wIn = $<HTMLInputElement>('#ci-w');
   const hIn = $<HTMLInputElement>('#ci-h');
 
-  const picked = (name: string) => (document.querySelector(`input[name=${name}]:checked`) as HTMLInputElement).value;
+  const picked = (name: string) => (document.querySelector(`input[name=${name}]:checked`) as HTMLInputElement | null)?.value ?? '';
   const num = (el: HTMLInputElement) => { const v = parseFloat(el.value.replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; };
 
   /** Read the resize box as pixels (0 = side left empty). */
@@ -121,8 +125,29 @@ const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
     return { unit, w: Math.round(num(wIn) * f), h: Math.round(num(hIn) * f) };
   }
 
+  const sizeSlider = $<HTMLInputElement>('#ci-ss');
+  const SIZE_STOPS: number[] = JSON.parse(sizeSlider.dataset.stops!);
+  const fmtKb = (kb: number) => (kb < 1024 ? `${kb} KB` : `${+(kb / 1024).toFixed(1)} MB`);
+  const sizeRadios = () => Array.from(document.querySelectorAll<HTMLInputElement>('input[name=cisize]'));
+  /** Size limit in KB: 0 when "No limit" is picked, else the slider's value. */
+  const limitKb = () => (picked('cisize') === '0' ? 0 : SIZE_STOPS[Number(sizeSlider.value)]);
+  function syncSize(fromSlider: boolean) {
+    const i = Number(sizeSlider.value);
+    if (fromSlider) sizeRadios().forEach((r) => (r.checked = Number(r.value) === SIZE_STOPS[i]));
+    const kb = limitKb();
+    $('#ci-ss-val').textContent = kb ? fmtKb(kb) : t.imgNoLimit;
+    $('#ci-size').classList.toggle('ss-off', !kb);
+    sizeSlider.style.setProperty('--p', (i / (SIZE_STOPS.length - 1)) * 100 + '%');
+  }
+  sizeSlider.addEventListener('input', () => syncSize(true));
+  sizeRadios().forEach((r) => r.addEventListener('change', () => {
+    const i = SIZE_STOPS.indexOf(Number(r.value));
+    if (i >= 0) sizeSlider.value = String(i);
+    syncSize(false);
+  }));
+  syncSize(false);
+
   function syncOptions() {
-    $('#ci-custom').hidden = picked('cisize') !== 'custom';
     const unit = picked('ciunit');
     $('#ci-dims').hidden = unit === 'none';
     $('#ci-unit').textContent = unit;
@@ -201,9 +226,7 @@ const PRESETS: [number, number][] = [[2, 3], [3, 4], [4, 6]];
   go.addEventListener('click', async () => {
     if (!files.length) return;
     msg.innerHTML = '';
-    const sizeVal = picked('cisize');
-    const kb = sizeVal === 'custom' ? num($<HTMLInputElement>('#ci-kb')) : Number(sizeVal);
-    if (sizeVal === 'custom' && !kb) { msg.innerHTML = `<div class="notice err">${esc(t.imgBadKb)}</div>`; return; }
+    const kb = limitKb();
     const maxBytes = Math.round(kb * 1000); // forms often mean 1 KB = 1000 bytes, so stay under both
     const box = boxPx();
     if (box.unit !== 'none' && !box.w && !box.h) { msg.innerHTML = `<div class="notice err">${esc(t.imgBadDims)}</div>`; return; }
