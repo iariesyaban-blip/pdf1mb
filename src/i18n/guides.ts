@@ -857,6 +857,188 @@ export const GUIDES: Guide[] = [
       },
     },
   },
+  // ------------------------------------------------------------------ Extract pages / split a PDF
+  {
+    slug: 'extract-pages-from-pdf',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    tool: 'split-pdf',
+    related: ['delete-pdf-pages', 'merge-pdf', 'compress-pdf'],
+    text: {
+      id: {
+        title: 'Cara Mengambil Halaman Tertentu dari PDF dan Memisahkan PDF di HP | pdf1mb',
+        description:
+          'Ambil satu atau beberapa halaman dari PDF, atau pecah satu scan berisi banyak dokumen jadi file terpisah untuk diunggah. Gratis, langsung di HP, file tidak diunggah.',
+        h1: 'Cara mengambil *halaman tertentu* dari PDF',
+        cta: 'Buka Pisah PDF',
+        html: `
+<p>Sering kali kita hanya butuh sebagian dari sebuah PDF: satu halaman SK, halaman nilai dari rapor, atau lembar tanda tangan dari kontrak. Ada juga kasus sebaliknya, misalnya KTP, KK dan ijazah ter-scan jadi satu PDF, padahal formulir online meminta tiap dokumen diunggah di kolom sendiri. Dua-duanya bisa diselesaikan dengan memisahkan PDF, langsung dari HP, tanpa aplikasi tambahan.</p>
+
+<h2>Pilih cara memisah yang pas</h2>
+<p>Alat ${a('id', 'split-pdf', 'Pisah PDF')} punya tiga pilihan. Pilih sesuai hasil yang kamu mau:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Kebutuhan</th><th>Pilihan di alat</th><th>Hasil</th></tr></thead>
+<tbody>
+<tr><td>Ambil beberapa halaman jadi satu file</td><td>Ambil halaman terpilih jadi satu PDF</td><td>1 PDF berisi halaman yang kamu ketuk</td></tr>
+<tr><td>Pecah satu scan jadi beberapa dokumen</td><td>Rentang halaman sendiri</td><td>1 PDF untuk tiap rentang</td></tr>
+<tr><td>Jadikan semua halaman file sendiri-sendiri</td><td>Setiap halaman jadi PDF terpisah</td><td>Banyak PDF dalam satu ZIP</td></tr>
+</tbody>
+</table></div>
+
+<h2>Langkah mengambil halaman tertentu</h2>
+<ol>
+<li>Buka ${a('id', 'split-pdf', 'Pisah PDF')} di Chrome atau Safari.</li>
+<li>Pilih file PDF-nya. File dibaca di HP kamu dan tidak dikirim ke mana pun.</li>
+<li>Pilih <strong>Ambil halaman terpilih jadi satu PDF</strong>, lalu ketuk halaman yang kamu perlukan.</li>
+<li>Ketuk “Pisahkan PDF”, lalu unduh hasilnya.</li>
+</ol>
+
+<h2>Memecah satu scan jadi beberapa dokumen</h2>
+<p>Misalnya file scan kamu berisi 6 halaman: halaman 1 KTP, halaman 2 KK, halaman 3 sampai 4 ijazah, dan halaman 5 sampai 6 transkrip. Pilih <strong>Rentang halaman sendiri</strong> dan ketik:</p>
+<p><code>1, 2, 3-4, 5-6</code></p>
+<p>Hasilnya empat PDF terpisah, satu untuk tiap dokumen. Pisahkan rentang dengan koma, dan pakai tanda strip untuk beberapa halaman berurutan.</p>
+
+<h2>Kualitas tetap sama</h2>
+<p>Halaman disalin persis seperti aslinya. Tulisan tidak jadi buram dan teks yang bisa disalin tetap bisa disalin. Karena itu, ukuran file hasil pisah biasanya sudah jauh lebih kecil dari file asli. Kalau masih melebihi batas unggah, kecilkan lagi dengan ${a('id', 'compress-pdf', 'Kompres PDF')}.</p>
+
+<h2>Kalau yang perlu dibuang hanya sedikit</h2>
+<p>Kalau kamu ingin menyimpan hampir semua halaman dan hanya membuang satu atau dua, misalnya halaman kosong dari scanner, lebih cepat pakai ${a('id', 'delete-pdf-pages', 'Hapus Halaman PDF')}. Sebaliknya, kalau halaman dari beberapa file perlu disatukan lagi dalam urutan baru, gunakan ${a('id', 'merge-pdf', 'Gabung PDF')} setelah memisahkannya.</p>
+
+<h2>Perhatikan dokumen bertanda tangan digital</h2>
+<p>PDF yang memiliki tanda tangan digital atau e-Meterai akan kehilangan keabsahan tanda tangannya kalau halamannya dipisah atau diubah. Untuk dokumen seperti itu, kirim file aslinya utuh, atau minta penerbitnya membuatkan dokumen terpisah.</p>`,
+      },
+      en: {
+        title: 'How to Extract Pages from a PDF or Split It into Separate Files | pdf1mb',
+        description:
+          'Save just the pages you need from a PDF, or split one scan that holds several documents into separate files for upload. Free, works on your phone, no upload.',
+        h1: 'How to *extract pages* from a PDF',
+        cta: 'Open Split PDF',
+        html: `
+<p>Often you only need part of a PDF: one page of a certificate, the grades page of a school report, or the signature page of a contract. Sometimes it is the other way round: your ID card, proof of address and diploma were scanned into one PDF, but the online form wants each document in its own upload box. Both jobs are solved by splitting the PDF, right on your phone or computer, without installing anything.</p>
+
+<h2>Pick the right way to split</h2>
+<p>${a('en', 'split-pdf', 'Split PDF')} offers three options. Choose the one that matches the result you want:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>You want to</th><th>Option in the tool</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Keep a few pages as one file</td><td>Extract selected pages into one PDF</td><td>1 PDF with the pages you tapped</td></tr>
+<tr><td>Break one scan into several documents</td><td>Custom ranges</td><td>1 PDF for each range</td></tr>
+<tr><td>Save every page on its own</td><td>Every page as a separate PDF</td><td>Many PDFs in one ZIP file</td></tr>
+</tbody>
+</table></div>
+
+<h2>Extract specific pages, step by step</h2>
+<ol>
+<li>Open ${a('en', 'split-pdf', 'Split PDF')} in your browser.</li>
+<li>Choose your PDF. It is read on your device and never sent anywhere.</li>
+<li>Choose <strong>Extract selected pages into one PDF</strong>, then tap the pages you need.</li>
+<li>Tap “Split PDF” and download the result.</li>
+</ol>
+
+<h2>Break one scan into several documents</h2>
+<p>Say your scan has 6 pages: page 1 is your ID card, page 2 a proof of address, pages 3 to 4 a diploma and pages 5 to 6 a transcript. Choose <strong>Custom ranges</strong> and type:</p>
+<p><code>1, 2, 3-4, 5-6</code></p>
+<p>You get four separate PDFs, one per document. Separate ranges with commas and use a dash for consecutive pages.</p>
+
+<h2>No loss in quality</h2>
+<p>Pages are copied exactly as they are. Text stays sharp and stays selectable. Because each new file holds fewer pages, it is usually much smaller than the original. If it is still over the upload limit, shrink it with ${a('en', 'compress-pdf', 'Compress PDF')}.</p>
+
+<h2>When you only need to drop a page or two</h2>
+<p>If you want to keep almost everything and remove just a blank page from the scanner, ${a('en', 'delete-pdf-pages', 'Delete PDF Pages')} is quicker. And if pages from several files need to go back together in a new order, split them first and then use ${a('en', 'merge-pdf', 'Merge PDF')}.</p>
+
+<h2>Digitally signed documents</h2>
+<p>A PDF with a digital signature loses the validity of that signature once pages are split off or changed. For signed contracts and official letters, send the original file whole, or ask the issuer for a separate document.</p>`,
+      },
+    },
+  },
+  // ------------------------------------------------------------------ Delete blank pages and fix upside-down pages
+  {
+    slug: 'remove-blank-pages-and-fix-rotation',
+    published: '2026-12-23',
+    updated: '2026-12-23',
+    tool: 'delete-pdf-pages',
+    related: ['rotate-pdf', 'split-pdf', 'compress-pdf'],
+    text: {
+      id: {
+        title: 'Cara Menghapus Halaman Kosong dan Membetulkan Halaman Terbalik di PDF | pdf1mb',
+        description:
+          'Rapikan hasil scan sebelum dikirim: buang halaman kosong atau yang tidak perlu, lalu putar halaman yang miring atau terbalik. Gratis, langsung di HP, tanpa upload.',
+        h1: 'Hapus halaman kosong dan *betulkan halaman terbalik*',
+        cta: 'Buka Hapus Halaman PDF',
+        html: `
+<p>Hasil scan jarang langsung rapi. Scanner dua sisi sering menyisipkan halaman kosong, ada lembar yang ikut ter-scan padahal tidak diminta, dan satu atau dua halaman bisa tersimpan miring atau terbalik. Dokumen seperti itu terlihat kurang rapi saat dikirim ke kantor, kampus atau HRD, dan ukurannya jadi lebih besar dari seharusnya. Panduan ini menunjukkan cara merapikannya dalam dua langkah singkat.</p>
+
+<h2>Langkah 1: buang halaman yang tidak perlu</h2>
+<ol>
+<li>Buka ${a('id', 'delete-pdf-pages', 'Hapus Halaman PDF')}.</li>
+<li>Pilih file PDF-nya. Semua halaman tampil sebagai gambar kecil.</li>
+<li>Ketuk halaman yang ingin dibuang. Halaman yang ditandai akan terlihat berbeda. Salah ketuk? Ketuk sekali lagi untuk membatalkan.</li>
+<li>Ketuk “Hapus halaman dan simpan”, lalu unduh PDF barunya.</li>
+</ol>
+<p>File aslimu tidak berubah, jadi kalau ada yang keliru kamu bisa mengulang dari file awal.</p>
+
+<h2>Langkah 2: putar halaman yang miring atau terbalik</h2>
+<ol>
+<li>Buka ${a('id', 'rotate-pdf', 'Putar PDF')} dan pilih PDF hasil langkah 1.</li>
+<li>Ketuk halaman yang posisinya salah. Setiap ketukan memutar halaman 90° searah jarum jam, jadi halaman terbalik perlu diketuk dua kali.</li>
+<li>Kalau semua halaman salah arah, pakai tombol <strong>Semua ke kiri</strong> atau <strong>Semua ke kanan</strong>.</li>
+<li>Ketuk “Simpan PDF”. Putarannya permanen, jadi file akan terbuka dengan posisi benar di aplikasi pembaca PDF mana pun.</li>
+</ol>
+
+<h2>Kenapa perlu dirapikan dulu?</h2>
+<ul>
+<li><strong>Lebih kecil:</strong> setiap halaman kosong tetap menambah ukuran file. Membuangnya membantu file masuk ke batas unggah.</li>
+<li><strong>Lebih mudah dibaca:</strong> pemeriksa tidak perlu memutar layar atau melewati halaman kosong.</li>
+<li><strong>Lebih aman:</strong> lembar yang tidak diminta, misalnya halaman berisi data pribadi lain, tidak ikut terkirim.</li>
+</ul>
+
+<h2>Kalau ukurannya masih kebesaran</h2>
+<p>Setelah dirapikan, cek ukuran file. Kalau masih di atas batas, kecilkan dengan ${a('id', 'compress-pdf', 'Kompres PDF')}. Kalau ternyata yang kamu perlukan hanya beberapa halaman saja, lebih praktis pakai ${a('id', 'split-pdf', 'Pisah PDF')} dan ambil halaman itu langsung.</p>
+
+<h2>Semua diproses di HP kamu</h2>
+<p>Dokumen hasil scan sering berisi data pribadi. pdf1mb memproses file di dalam browser, jadi halamannya tidak pernah diunggah ke server.</p>`,
+      },
+      en: {
+        title: 'How to Remove Blank Pages and Fix Upside-Down Pages in a PDF | pdf1mb',
+        description:
+          'Tidy a scan before you send it: delete blank or unwanted pages, then rotate pages that are sideways or upside down. Free, works on your phone, no upload.',
+        h1: 'Remove blank pages and *fix upside-down pages*',
+        cta: 'Open Delete PDF Pages',
+        html: `
+<p>Scans are rarely tidy straight away. Duplex scanners add blank pages, a sheet you did not need gets scanned along with the rest, and a page or two ends up sideways or upside down. A document like that looks careless when it reaches an office, a school or a recruiter, and it is bigger than it needs to be. This guide shows how to clean it up in two short steps.</p>
+
+<h2>Step 1: remove the pages you do not need</h2>
+<ol>
+<li>Open ${a('en', 'delete-pdf-pages', 'Delete PDF Pages')}.</li>
+<li>Choose your PDF. Every page appears as a thumbnail.</li>
+<li>Tap the pages you want to remove. Marked pages look different. Tapped the wrong one? Tap it again to unmark it.</li>
+<li>Tap “Delete pages and save” and download the new PDF.</li>
+</ol>
+<p>Your original file is never changed, so if something goes wrong you can start again from it.</p>
+
+<h2>Step 2: rotate sideways or upside-down pages</h2>
+<ol>
+<li>Open ${a('en', 'rotate-pdf', 'Rotate PDF')} and choose the PDF from step 1.</li>
+<li>Tap each page that is the wrong way round. Every tap turns it 90° clockwise, so an upside-down page needs two taps.</li>
+<li>If every page is wrong, use <strong>All left</strong> or <strong>All right</strong>.</li>
+<li>Tap “Save PDF”. The rotation is permanent, so the file opens the right way up in any PDF reader.</li>
+</ol>
+
+<h2>Why tidy it first?</h2>
+<ul>
+<li><strong>Smaller:</strong> every blank page still adds to the file size. Removing them helps you fit under upload limits.</li>
+<li><strong>Easier to read:</strong> the person checking your document does not have to turn their screen or skip empty pages.</li>
+<li><strong>Safer:</strong> sheets nobody asked for, such as a page with other personal details, are not sent along.</li>
+</ul>
+
+<h2>If the file is still too big</h2>
+<p>After cleaning up, check the file size. If it is still over the limit, shrink it with ${a('en', 'compress-pdf', 'Compress PDF')}. If you only need a few pages in the end, ${a('en', 'split-pdf', 'Split PDF')} lets you take those pages directly.</p>
+
+<h2>It all happens on your device</h2>
+<p>Scanned documents often contain personal information. pdf1mb processes files inside your browser, so your pages are never uploaded to a server.</p>`,
+      },
+    },
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug)!;
