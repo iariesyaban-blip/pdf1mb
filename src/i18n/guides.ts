@@ -1039,6 +1039,82 @@ export const GUIDES: Guide[] = [
       },
     },
   },
+  // ------------------------------------------------------------------ WebP
+  {
+    slug: 'convert-webp-to-jpg',
+    published: '2026-12-27',
+    updated: '2026-12-27',
+    tool: 'webp-to-jpg',
+    related: ['compress-image', 'jpg-to-pdf'],
+    text: {
+      id: {
+        title: 'Gambar WebP Tidak Bisa Dibuka atau Diunggah? Cara Ubah WebP ke JPG | pdf1mb',
+        description:
+          'Kenapa gambar yang disimpan dari internet berformat WebP, kenapa sering ditolak formulir, dan cara mengubahnya ke JPG gratis langsung dari HP atau laptop.',
+        h1: 'Cara ubah *WebP ke JPG*',
+        cta: 'Buka WebP ke JPG',
+        html: `
+<p>Kamu menyimpan gambar dari sebuah situs, lalu ternyata file-nya berakhiran <code>.webp</code>. Formulir pendaftaran menolaknya, aplikasi edit foto tidak bisa membukanya, atau tukang cetak minta JPG. Untungnya mengubah WebP ke JPG hanya butuh beberapa detik.</p>
+
+<h2>Apa itu WebP?</h2>
+<p>WebP adalah format gambar buatan Google yang ukurannya lebih kecil dari JPG dengan kualitas yang mirip. Karena hemat kuota, banyak situs berita, toko online dan media sosial menyajikan gambarnya dalam WebP. Masalahnya, tidak semua aplikasi dan formulir mau menerimanya.</p>
+
+<h2>Cara mengubah WebP ke JPG</h2>
+<ol>
+<li>Buka ${a('id', 'webp-to-jpg', 'WebP ke JPG')}.</li>
+<li>Pilih satu atau beberapa gambar WebP. Bisa dari galeri HP atau folder Download di laptop.</li>
+<li>Pilih “Kualitas terbaik”, atau ukuran maksimal seperti <strong>200 KB</strong> kalau formulirnya membatasi ukuran.</li>
+<li>Ketuk “Ubah ke JPG”. Hasilnya tampil di daftar file, lengkap dengan ukuran baru.</li>
+<li>Ketuk “Unduh” di tiap gambar, atau “Unduh semua (ZIP)” kalau gambarnya banyak.</li>
+</ol>
+
+<h2>Bagaimana dengan latar transparan?</h2>
+<p>Gambar WebP bisa punya latar transparan, misalnya logo atau stiker. JPG tidak mendukung transparansi, jadi pdf1mb mengubah bagian transparan menjadi <strong>putih</strong>, bukan hitam. Kalau latar transparannya harus tetap ada, simpan sebagai PNG lewat ${a('id', 'compress-image', 'Kompres gambar')} dengan pilihan format PNG.</p>
+
+<h2>Perlu ukuran tertentu atau jadi PDF?</h2>
+<ul>
+<li>Untuk ukuran piksel atau sentimeter, misalnya pas foto 3 × 4 cm, pakai ${a('id', 'compress-image', 'Kompres gambar')}.</li>
+<li>Untuk menggabungkan beberapa gambar jadi satu dokumen, pakai ${a('id', 'jpg-to-pdf', 'JPG ke PDF')}. Alat itu juga membaca WebP.</li>
+</ul>
+
+<h2>Aman untuk gambar pribadi</h2>
+<p>Semua proses berjalan di browser HP atau laptopmu. Gambar tidak diunggah ke server mana pun, jadi aman juga untuk foto pribadi dan dokumen.</p>`,
+      },
+      en: {
+        title: 'WebP Image Won’t Open or Upload? How to Convert WebP to JPG | pdf1mb',
+        description:
+          'Why images saved from websites are WebP, why forms and apps reject them, and how to convert WebP to JPG for free on your phone or computer.',
+        h1: 'How to convert *WebP to JPG*',
+        cta: 'Open WebP to JPG',
+        html: `
+<p>You save a picture from a website and the file ends in <code>.webp</code>. An upload form rejects it, your photo editor will not open it, or the print shop asks for a JPG. Converting WebP to JPG takes only a few seconds.</p>
+
+<h2>What is WebP?</h2>
+<p>WebP is an image format made by Google. It is smaller than JPG at a similar quality, so many news sites, online shops and social networks serve their pictures as WebP. The catch is that not every app and form accepts it.</p>
+
+<h2>How to convert WebP to JPG</h2>
+<ol>
+<li>Open ${a('en', 'webp-to-jpg', 'WebP to JPG')}.</li>
+<li>Choose one or more WebP images, from your phone gallery or your Downloads folder.</li>
+<li>Pick “Best quality”, or a maximum size such as <strong>200 KB</strong> if the form has a size limit.</li>
+<li>Tap “Convert to JPG”. The results appear in the file list with their new size.</li>
+<li>Tap “Download” on each image, or “Download all (ZIP)” for many images.</li>
+</ol>
+
+<h2>What about transparent backgrounds?</h2>
+<p>WebP images can have a transparent background, for example logos and stickers. JPG cannot store transparency, so pdf1mb turns transparent areas <strong>white</strong>, not black. If you need to keep the transparency, save it as PNG with ${a('en', 'compress-image', 'Compress image')} and the PNG format option.</p>
+
+<h2>Need an exact size or a PDF?</h2>
+<ul>
+<li>For a size in pixels or centimetres, such as a 3 × 4 cm photo, use ${a('en', 'compress-image', 'Compress image')}.</li>
+<li>To put several images into one document, use ${a('en', 'jpg-to-pdf', 'JPG to PDF')}. It reads WebP too.</li>
+</ul>
+
+<h2>Safe for private pictures</h2>
+<p>Everything runs in the browser on your phone or computer. Your images are never uploaded to a server, so it is safe for personal photos and documents too.</p>`,
+      },
+    },
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug)!;

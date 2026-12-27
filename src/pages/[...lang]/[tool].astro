@@ -8,6 +8,7 @@ import Split from '../../components/tools/Split.astro';
 import PdfToJpg from '../../components/tools/PdfToJpg.astro';
 import JpgToPdf from '../../components/tools/JpgToPdf.astro';
 import HeicToJpg from '../../components/tools/HeicToJpg.astro';
+import WebpToJpg from '../../components/tools/WebpToJpg.astro';
 import CompressImage from '../../components/tools/CompressImage.astro';
 import Rotate from '../../components/tools/Rotate.astro';
 import DeletePages from '../../components/tools/DeletePages.astro';
@@ -75,6 +76,7 @@ const guides = guidesForTool(tool.slug);
       {tool.slug === 'pdf-to-jpg' && <PdfToJpg lang={lang} />}
       {tool.slug === 'jpg-to-pdf' && <JpgToPdf lang={lang} />}
       {tool.slug === 'heic-to-jpg' && <HeicToJpg lang={lang} />}
+      {tool.slug === 'webp-to-jpg' && <WebpToJpg lang={lang} />}
       {tool.slug === 'heic-to-pdf' && <JpgToPdf lang={lang} heic />}
       {tool.slug === 'rotate-pdf' && <Rotate lang={lang} />}
       {tool.slug === 'delete-pdf-pages' && <DeletePages lang={lang} />}

@@ -8,3 +8,7 @@
 # Guide renamed 2026-12-05
 /guides/compress-pdf-for-cpns/     /guides/compress-pdf-to-200kb/     301
 /id/guides/compress-pdf-for-cpns/  /id/guides/compress-pdf-to-200kb/  301
+# WebP to JPG (2026-12-27)
+/webp-ke-jpg     /id/webp-to-jpg/   301
+/id/webp-ke-jpg  /id/webp-to-jpg/   301
+/webp-jpg        /webp-to-jpg/      301
