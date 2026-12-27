@@ -703,6 +703,124 @@ export const TOOLS: Tool[] = [
     },
   },
   {
+    slug: 'webp-to-jpg',
+    icon: 'convertImage',
+    text: {
+      en: {
+        name: 'WebP to JPG',
+        short: 'Turn WebP images from websites into JPG that every app accepts.',
+        title: 'WebP to JPG Converter — Free, Batch, No Upload | pdf1mb',
+        description:
+          'Convert WebP images to JPG in your browser. Batch convert, download as ZIP, and shrink each image under 1MB, 500KB or 200KB. Free, no upload, works on your phone.',
+        h1: 'Convert WebP *to JPG*',
+        intro:
+          'Turn WebP pictures saved from websites into JPG that every app and form accepts.',
+        steps: [
+          'Choose one or more WebP images.',
+          'Pick “Best quality” or a maximum size such as 200 KB.',
+          'Tap “Convert to JPG” and download each image, or all of them as a ZIP.',
+        ],
+        about: [
+          {
+            h: 'Why convert WebP to JPG?',
+            p: [
+              'Many websites now serve pictures as <strong>WebP</strong> because the files are small. When you save such a picture, you often cannot upload it to a form, open it in an older photo editor or print it, because those only accept <strong>JPG</strong> or PNG. Converting to JPG fixes the “file type not supported” error.',
+              'JPG has no transparency, so transparent areas, for example around a logo or a sticker, become white instead of black.',
+            ],
+          },
+          {
+            h: 'Fit an upload limit',
+            p: [
+              'Pick a maximum size such as 500 KB or 200 KB and pdf1mb lowers the JPG quality, and the resolution only if needed, until each image fits. For more control, such as resizing in pixels or centimetres, use <a href="../compress-image/">Compress image</a>.',
+            ],
+          },
+          {
+            h: 'Need a PDF instead?',
+            p: [
+              'Put several images into one document with <a href="../jpg-to-pdf/">JPG to PDF</a>. It reads WebP files too.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqEn,
+          {
+            q: 'Will the image lose quality?',
+            a: 'With “Best quality” the JPG looks the same as the WebP. A smaller maximum size lowers quality a little; 500 KB is still sharp for most uses.',
+          },
+          {
+            q: 'What happens to transparent backgrounds?',
+            a: 'JPG cannot store transparency, so transparent areas become white. If you need to keep transparency, save the image as PNG with <a href="../compress-image/">Compress image</a>.',
+          },
+          {
+            q: 'Does it work with animated WebP?',
+            a: 'An animated WebP becomes a still JPG of its first frame, because JPG cannot hold animation.',
+          },
+          {
+            q: 'Can I convert other images too?',
+            a: 'Yes. PNG, AVIF, GIF and iPhone HEIC pictures are also turned into JPG here.',
+          },
+          freeFaqEn,
+        ],
+      },
+      id: {
+        name: 'WebP ke JPG',
+        short: 'Ubah gambar WebP dari internet jadi JPG yang diterima semua aplikasi.',
+        title: 'Ubah WebP ke JPG — Gratis, Banyak Sekaligus, Tanpa Upload | pdf1mb',
+        description:
+          'Ubah gambar WebP ke JPG langsung di browser. Bisa banyak sekaligus, unduh ZIP, dan kecilkan tiap gambar di bawah 1MB, 500KB atau 200KB. Gratis, tanpa upload, bisa dari HP.',
+        h1: 'Ubah WebP *ke JPG*',
+        intro:
+          'Ubah gambar WebP yang disimpan dari internet jadi JPG yang diterima semua aplikasi dan formulir.',
+        steps: [
+          'Pilih satu atau beberapa gambar WebP.',
+          'Pilih “Kualitas terbaik” atau ukuran maksimal, misalnya 200 KB.',
+          'Ketuk “Ubah ke JPG” lalu unduh tiap gambar, atau semuanya sekaligus dalam ZIP.',
+        ],
+        about: [
+          {
+            h: 'Kenapa WebP perlu diubah ke JPG?',
+            p: [
+              'Banyak situs sekarang menyajikan gambar dalam format <strong>WebP</strong> karena ukurannya kecil. Saat gambar itu disimpan, sering kali tidak bisa diunggah ke formulir, dibuka di aplikasi edit foto lama, atau dicetak, karena hanya menerima <strong>JPG</strong> atau PNG. Mengubahnya ke JPG mengatasi pesan “format file tidak didukung”.',
+              'JPG tidak mendukung transparansi, jadi bagian transparan, misalnya di sekitar logo atau stiker, berubah jadi putih, bukan hitam.',
+            ],
+          },
+          {
+            h: 'Pas untuk batas ukuran upload',
+            p: [
+              'Pilih ukuran maksimal seperti 500 KB atau 200 KB, lalu pdf1mb menurunkan kualitas JPG (dan resolusinya bila perlu) sampai setiap gambar pas. Untuk pengaturan lebih lengkap, misalnya ubah ukuran dalam piksel atau sentimeter, pakai <a href="../compress-image/">Kompres gambar</a>.',
+            ],
+          },
+          {
+            h: 'Butuh PDF?',
+            p: [
+              'Gabungkan beberapa gambar jadi satu dokumen dengan <a href="../jpg-to-pdf/">JPG ke PDF</a>. Alat itu juga bisa membaca file WebP.',
+            ],
+          },
+        ],
+        faq: [
+          privacyFaqId,
+          {
+            q: 'Apakah kualitas gambarnya turun?',
+            a: 'Dengan “Kualitas terbaik”, hasil JPG terlihat sama dengan WebP aslinya. Ukuran maksimal yang lebih kecil sedikit menurunkan kualitas; 500 KB masih tajam untuk kebanyakan keperluan.',
+          },
+          {
+            q: 'Bagaimana dengan latar transparan?',
+            a: 'JPG tidak bisa menyimpan transparansi, jadi bagian transparan berubah jadi putih. Kalau transparansinya perlu dipertahankan, simpan sebagai PNG lewat <a href="../compress-image/">Kompres gambar</a>.',
+          },
+          {
+            q: 'Bisa untuk WebP bergerak (animasi)?',
+            a: 'WebP bergerak diubah jadi JPG diam dari bingkai pertamanya, karena JPG tidak bisa menyimpan animasi.',
+          },
+          {
+            q: 'Bisa untuk gambar lain?',
+            a: 'Bisa. Gambar PNG, AVIF, GIF dan HEIC dari iPhone juga bisa diubah ke JPG di sini.',
+          },
+          freeFaqId,
+        ],
+      },
+    },
+  },
+  {
     slug: 'heic-to-pdf',
     icon: 'doc',
     text: {

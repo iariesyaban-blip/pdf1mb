@@ -141,6 +141,9 @@ export const ui = {
       heicSize: 'Maximum size per photo',
       heicLoading: 'Loading the HEIC converter (first time only)…',
       heicPdfName: 'photos',
+      // webp
+      dropWebp: 'Drop WebP images here or tap to choose',
+      webpWhite: 'Transparent areas become white, because JPG has no transparency.',
       // compress image
       dropImgAll: 'Drop images (JPG, PNG, WebP, HEIC) here or tap to choose',
       imgMaxSize: 'Maximum size per image',
@@ -286,6 +289,9 @@ export const ui = {
       heicSize: 'Ukuran maksimal per foto',
       heicLoading: 'Menyiapkan pengubah HEIC (hanya pertama kali)…',
       heicPdfName: 'foto',
+      // webp
+      dropWebp: 'Taruh gambar WebP di sini atau ketuk untuk memilih',
+      webpWhite: 'Bagian transparan jadi putih, karena JPG tidak mendukung transparansi.',
       // compress image
       dropImgAll: 'Taruh gambar (JPG, PNG, WebP, HEIC) di sini atau ketuk untuk memilih',
       imgMaxSize: 'Ukuran maksimal per gambar',
